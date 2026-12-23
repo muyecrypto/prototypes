@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>家族口述史小传 · 三个问题，留住原声</title>
+<meta name="description" content="选3个问题，录下长辈原声或照记原话，生成可打印的家族小传。数据只存在本机，不上传。">
+<style>
+/* 家族口述史 · 老相册 / 家书风（纯视觉层，移动端优先） */
+:root{
+  --paper:#f0dfba;          /* 暖黄旧纸 */
+  --paper-deep:#e6cf9e;
+  --card:#fffaf0;           /* 相纸面 */
+  --photo-edge:#fffef9;     /* 照片白边 */
+  --ink:#33241a;
+  --muted:#6f5a43;
+  --accent:#96351f;         /* 印泥朱红 */
+  --accent-deep:#7c2815;
+  --gold:#a8741a;
+  --line:#d9c49a;
+  --ok:#2e6b34;
+  --serif:"Noto Serif SC","Songti SC","STSong","SimSun","PMingLiU",serif;
+  --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --shadow:0 3px 6px rgba(101,67,20,.14),0 14px 30px rgba(101,67,20,.16);
+  --shadow-lift:0 6px 10px rgba(101,67,20,.16),0 22px 42px rgba(101,67,20,.22);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;color:var(--ink);
+  font-family:var(--sans);font-size:17.5px;line-height:1.7;
+  /* 暖黄纸面：纤维噪点感 + 岁月斑驳 + 四周暗角，纯 CSS 无图片 */
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(ellipse 90% 60% at 50% -10%,rgba(255,248,224,.85),transparent 60%),
+    radial-gradient(ellipse 120% 90% at 50% 115%,rgba(150,104,38,.28),transparent 55%),
+    radial-gradient(circle at 12% 22%,rgba(166,116,26,.10) 0 90px,transparent 130px),
+    radial-gradient(circle at 88% 68%,rgba(150,53,31,.07) 0 110px,transparent 160px),
+    repeating-linear-gradient(0deg,rgba(120,84,32,.028) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(120,84,32,.022) 0 1px,transparent 1px 4px),
+    linear-gradient(168deg,#f5e7c4 0%,#eed9ac 46%,#e9d2a0 100%);
+  background-attachment:fixed;
+}
+::selection{background:rgba(150,53,31,.22)}
+.wrap{max-width:880px;margin:0 auto;padding:14px 14px 64px;overflow-x:clip}
+
+/* ---------- 页眉：相册封面 / 家书信头 ---------- */
+header{
+  position:relative;text-align:center;
+  margin-top:10px;padding:42px 30px 64px;
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 0%,rgba(255,251,238,.9),transparent 65%),
+    linear-gradient(175deg,#fdf6e0,#f7ead0);
+  border:1px solid var(--line);
+  outline:1px solid rgba(168,116,26,.45);outline-offset:-9px;   /* 双线框 */
+  box-shadow:var(--shadow);
+}
+header::before,header::after{ /* 信纸四角小花饰 */
+  content:"❦";position:absolute;color:var(--gold);font-size:17px;line-height:1;opacity:.75;
+}
+header::before{top:12px;left:14px}
+header::after{bottom:12px;right:14px;transform:rotate(180deg)}
+/* 竖排点缀字（装饰性 HTML，aria-hidden） */
+.vtext{
+  position:absolute;top:50%;transform:translateY(-50%);
+  writing-mode:vertical-rl;text-orientation:upright;
+  font-family:var(--serif);font-size:14px;letter-spacing:.55em;
+  color:rgba(150,53,31,.62);user-select:none;pointer-events:none;white-space:nowrap;
+}
+.vtext-l{left:15px}
+.vtext-r{right:15px}
+.seal{ /* 朱红小印 */
+  position:absolute;right:24px;bottom:16px;
+  writing-mode:vertical-rl;text-orientation:upright;
+  font-family:var(--serif);font-size:13px;font-weight:700;letter-spacing:.28em;
+  color:#fdf3e3;background:linear-gradient(150deg,#a83e22,var(--accent-deep));
+  padding:7px 5px 7px 7px;border-radius:3px;transform:rotate(3deg);
+  box-shadow:inset 0 0 0 1.5px rgba(253,243,227,.55),0 2px 5px rgba(124,40,21,.35);
+  user-select:none;pointer-events:none;
+}
+header .kicker{
+  margin:0;font-family:var(--serif);font-size:14px;font-weight:700;
+  letter-spacing:.5em;text-indent:.5em;color:var(--gold);
+}
+h1{
+  font-family:var(--serif);font-weight:900;
+  font-size:clamp(34px,9.5vw,52px);line-height:1.28;letter-spacing:.04em;
+  margin:14px 0 12px;color:#2c1c11;overflow-wrap:anywhere;
+}
+h1::after{ /* 标题下朱红短线 + 菱形 */
+  content:"";display:block;width:86px;height:3px;margin:18px auto 0;
+  background:linear-gradient(90deg,transparent,var(--accent) 22%,var(--accent) 78%,transparent);
+  border-radius:2px;
+}
+header p.sub{
+  margin:16px auto 0;max-width:32em;
+  font-family:var(--serif);font-size:18px;line-height:1.85;color:#57432e;
+}
+
+/* ---------- 须知：夹在相册里的便笺 ---------- */
+.notice{
+  position:relative;margin:26px 2px 0;padding:18px 18px 18px 22px;
+  background:linear-gradient(178deg,#fdf3da,#f9ecc9);
+  border:1px solid var(--line);border-left:6px solid var(--gold);
+  box-shadow:0 4px 14px rgba(101,67,20,.13);
+  font-size:16px;line-height:1.8;transform:rotate(-.35deg);
+}
+.notice::before{ /* 半透明胶带 */
+  content:"";position:absolute;top:-13px;left:50%;width:104px;height:26px;
+  transform:translateX(-50%) rotate(-2deg);
+  background:linear-gradient(90deg,rgba(232,205,140,.55),rgba(243,224,168,.75),rgba(232,205,140,.55));
+  border-left:1px dashed rgba(150,110,40,.35);border-right:1px dashed rgba(150,110,40,.35);
+}
+.notice b{color:var(--accent)}
+
+/* ---------- 章节标题 ---------- */
+section{margin-top:40px}
+.step{
+  margin:0;font-family:var(--serif);font-size:14px;font-weight:700;
+  letter-spacing:.45em;color:var(--accent);
+}
+.step::before{content:"◆ ";font-size:10px;vertical-align:2px;color:var(--gold)}
+h2{
+  font-family:var(--serif);font-weight:900;letter-spacing:.03em;
+  font-size:clamp(25px,6.5vw,31px);line-height:1.35;margin:6px 0 4px;
+}
+.hint{color:var(--muted);font-size:15.5px;margin:4px 0 16px;line-height:1.75}
+
+/* ---------- 面板与照片卡：白边 + 轻微倾斜 ---------- */
+.panel,.qcard{
+  position:relative;background:var(--card);
+  border:10px solid var(--photo-edge);           /* 照片白边 */
+  outline:1px solid rgba(190,158,102,.55);
+  box-shadow:var(--shadow);
+  padding:20px 16px 22px;
+}
+.panel{transform:rotate(-.3deg)}
+.panel::before,.qcard::before{ /* 顶部胶带 */
+  content:"";position:absolute;top:-18px;left:50%;width:112px;height:27px;z-index:2;
+  transform:translateX(-50%) rotate(-2.5deg);
+  background:linear-gradient(90deg,rgba(232,205,140,.5),rgba(246,229,176,.78),rgba(232,205,140,.5));
+  border-left:1px dashed rgba(150,110,40,.35);border-right:1px dashed rgba(150,110,40,.35);
+  pointer-events:none;
+}
+.qcard{margin-bottom:30px;transition:transform .25s ease,box-shadow .25s ease}
+.qcard:nth-child(odd){transform:rotate(-.7deg)}
+.qcard:nth-child(even){transform:rotate(.55deg)}
+.qcard:nth-child(even)::before{transform:translateX(-50%) rotate(2.5deg)}
+.qcard:focus-within,.panel:focus-within{transform:rotate(0);box-shadow:var(--shadow-lift)}
+.qcard.done{outline-color:rgba(46,107,52,.55)}
+.qcard.done::after{ /* 已记录：右下角小印感 */
+  content:"已录";position:absolute;left:14px;bottom:12px;
+  font-family:var(--serif);font-size:12px;font-weight:700;letter-spacing:.2em;
+  color:rgba(46,107,52,.75);border:1.5px solid rgba(46,107,52,.55);
+  border-radius:3px;padding:2px 5px 2px 7px;transform:rotate(-4deg);pointer-events:none;
+}
+
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+label{display:block;font-size:15.5px;font-weight:600;color:#5c4630;margin-bottom:7px}
+input[type=text],input[type=number],select,textarea{
+  width:100%;font:inherit;color:var(--ink);
+  background:#fffdf4;border:1.5px solid var(--line);border-radius:3px;
+  padding:13px 14px;min-height:56px;
+  box-shadow:inset 0 2px 5px rgba(120,84,32,.07);
+}
+input:focus,select:focus,textarea:focus{
+  outline:2px solid var(--gold);outline-offset:1px;border-color:transparent;background:#fffef9;
+}
+textarea{ /* 家书横格纸 */
+  min-height:132px;resize:vertical;
+  font-family:var(--serif);font-size:18px;line-height:1.9;
+  background-image:repeating-linear-gradient(
+    to bottom,transparent 0,transparent calc(1.9em - 1px),rgba(190,158,102,.35) calc(1.9em - 1px),rgba(190,158,102,.35) 1.9em);
+  background-position:0 13px;background-attachment:local;
+}
+
+/* ---------- 问题卡内部（JS 动态生成类名） ---------- */
+.qtop{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.era{ /* 年代小印签 */
+  font-family:var(--serif);font-weight:700;font-size:15px;letter-spacing:.3em;text-indent:.15em;
+  color:#fdf3e3;background:linear-gradient(150deg,#a83e22,var(--accent-deep));
+  padding:3px 13px;border-radius:3px;transform:rotate(-1.5deg);
+  box-shadow:inset 0 0 0 1.5px rgba(253,243,227,.5),0 2px 4px rgba(124,40,21,.3);
+}
+.qnum{font-family:var(--serif);color:var(--muted);font-size:14.5px;letter-spacing:.12em}
+.donebadge{margin-left:auto;color:var(--ok);font-size:15px;font-weight:700;display:none}
+.qcard.done .donebadge{display:inline}
+.question{ /* 大字，方便念给长辈听 */
+  font-family:var(--serif);font-weight:900;letter-spacing:.02em;
+  font-size:clamp(30px,8.2vw,41px);line-height:1.42;
+  margin:18px 0 10px;color:#2c1c11;overflow-wrap:anywhere;
+}
+.follow{
+  margin:0 0 18px;padding-left:14px;border-left:3px solid rgba(168,116,26,.5);
+  color:#5c4630;font-size:16.5px;line-height:1.8;
+}
+.follow b{color:var(--accent);font-family:var(--serif)}
+.qtools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.qtools select{flex:1 1 220px;min-height:54px;padding:9px 12px;font-size:16px}
+
+/* ---------- 按钮：大触控区 ---------- */
+button{
+  font:inherit;cursor:pointer;border-radius:4px;
+  border:1.5px solid #c9ae7c;background:linear-gradient(180deg,#fffdf4,#f7ecd2);
+  color:var(--ink);padding:11px 19px;min-height:56px;font-size:17px;
+  box-shadow:0 2px 5px rgba(101,67,20,.14);
+}
+button:active{transform:translateY(1px);box-shadow:0 1px 3px rgba(101,67,20,.16)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.primary{
+  background:linear-gradient(160deg,#a83e22,var(--accent-deep));border-color:var(--accent-deep);
+  color:#fdf3e3;font-family:var(--serif);font-weight:900;letter-spacing:.14em;font-size:18px;
+}
+button.gold{
+  background:linear-gradient(160deg,#bc8624,#96690f);border-color:#96690f;
+  color:#fffaf0;font-family:var(--serif);font-weight:900;letter-spacing:.08em;
+}
+button.rec{
+  border:2px solid var(--accent);color:var(--accent);background:#fff8ec;
+  font-family:var(--serif);font-weight:900;font-size:18px;letter-spacing:.06em;
+  border-radius:999px;padding-left:26px;padding-right:26px;
+}
+button.rec.recording{background:linear-gradient(160deg,#a83e22,var(--accent-deep));color:#fdf3e3}
+button:disabled{opacity:.45;cursor:not-allowed}
+.recrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.rectime{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:800;font-size:19px;min-width:52px}
+.recmsg{font-size:15.5px;color:var(--muted);flex:1 1 200px;line-height:1.7}
+.recmsg.err{color:var(--accent);font-weight:600}
+audio{width:100%;margin:8px 0 14px;height:48px}
+.or{
+  display:flex;align-items:center;gap:14px;
+  text-align:center;color:var(--muted);font-family:var(--serif);
+  font-size:14.5px;letter-spacing:.3em;margin:8px 0 12px;
+}
+.or::before,.or::after{content:"";flex:1;border-top:1px dashed rgba(168,116,26,.55)}
+.charcount{text-align:right;color:var(--muted);font-size:13.5px;margin-top:5px}
+
+/* ---------- 进度：红绳 ---------- */
+.progressbar{
+  height:12px;background:rgba(255,250,240,.75);
+  border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:12px 0 6px;
+  box-shadow:inset 0 2px 4px rgba(120,84,32,.16);
+}
+.progressbar i{
+  display:block;height:100%;width:0;border-radius:99px;
+  background:repeating-linear-gradient(45deg,var(--accent) 0 10px,#b04a2a 10px 20px);
+  transition:width .35s ease;
+}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.actions button{flex:1 1 100%}
+.msg{margin-top:14px;font-size:16px;font-weight:600;color:var(--accent);min-height:1.5em;line-height:1.7}
+.small{font-size:15px;color:var(--muted);line-height:1.8}
+.linkbtn{
+  background:none;border:none;box-shadow:none;color:var(--accent);
+  text-decoration:underline;text-underline-offset:3px;
+  min-height:auto;padding:6px 2px;font-size:15px;
+}
+
+/* ---------- 成册：相册内页 ---------- */
+#booklet{
+  display:none;position:relative;margin-top:28px;
+  background:
+    radial-gradient(ellipse 85% 55% at 50% 0%,rgba(255,251,238,.95),transparent 65%),
+    linear-gradient(178deg,#fffaf0,#fdf3da);
+  border:12px solid var(--photo-edge);
+  outline:1px solid rgba(190,158,102,.6);outline-offset:-22px;  /* 内双线框 */
+  box-shadow:var(--shadow-lift);
+  padding:48px 46px 42px 30px;transform:rotate(-.25deg);
+}
+#booklet.show{display:block}
+#booklet::before{ /* 页边竖排字 */
+  content:"原声为正本";position:absolute;top:52px;right:16px;
+  writing-mode:vertical-rl;text-orientation:upright;
+  font-family:var(--serif);font-size:13px;letter-spacing:.5em;
+  color:rgba(150,53,31,.55);pointer-events:none;
+}
+.bk-kicker{text-align:center;font-family:var(--serif);font-weight:700;letter-spacing:.5em;text-indent:.5em;color:var(--gold);font-size:13.5px;margin:0}
+.bk-title{
+  font-family:var(--serif);font-weight:900;text-align:center;letter-spacing:.05em;
+  font-size:clamp(32px,8.5vw,44px);line-height:1.35;margin:12px 0 6px;overflow-wrap:anywhere;
+}
+.bk-sub{text-align:center;color:var(--muted);font-family:var(--serif);margin:0 0 6px;overflow-wrap:anywhere}
+.bk-rule{border:none;border-top:3px double var(--accent);width:88px;margin:20px auto}
+.bk-intro{max-width:36em;margin:0 auto 8px;text-indent:2em;font-family:var(--serif);font-size:17.5px;line-height:1.95}
+.timeline{position:relative;margin:34px 0 6px;padding-left:32px}
+.timeline::before{ /* 装订线 */
+  content:"";position:absolute;left:9px;top:8px;bottom:8px;width:0;
+  border-left:2px dashed rgba(168,116,26,.6);
+}
+.tl-item{position:relative;padding:0 0 32px}
+.tl-item::before{ /* 图钉 / 印点 */
+  content:"";position:absolute;left:-31px;top:7px;width:15px;height:15px;border-radius:50%;
+  background:radial-gradient(circle at 35% 32%,#c65a38,var(--accent-deep));
+  border:2.5px solid #fdf3e3;box-shadow:0 2px 5px rgba(101,67,20,.35);
+}
+.tl-era{color:var(--accent);font-family:var(--serif);font-weight:700;font-size:14.5px;letter-spacing:.35em;margin:0}
+.tl-q{font-family:var(--serif);font-weight:900;font-size:clamp(23px,6vw,27px);line-height:1.45;margin:5px 0 9px}
+.tl-a{margin:0;white-space:pre-wrap;text-indent:2em;overflow-wrap:anywhere;font-family:var(--serif);font-size:18px;line-height:1.95}
+.tl-audio-note{color:var(--muted);font-size:14.5px;margin:9px 0 0}
+.bk-foot{
+  margin-top:28px;border-top:1px solid var(--line);padding-top:17px;
+  color:var(--muted);font-size:14.5px;line-height:1.85;
+}
+footer{margin-top:52px;text-align:center;color:var(--muted);font-size:14.5px;font-family:var(--serif);letter-spacing:.14em;line-height:2}
+
+/* ---------- 大屏 ---------- */
+@media (min-width:641px){
+  .wrap{padding:26px 20px 72px}
+  header{padding:54px 64px 42px}
+  .vtext{font-size:15px}
+  .vtext-l{left:24px}.vtext-r{right:24px}
+  .seal{right:40px;bottom:30px}
+  .panel,.qcard{padding:26px 26px 28px}
+  .grid{grid-template-columns:1fr 1fr 1fr}
+  .actions button{flex:1 1 170px}
+  #booklet{padding:56px 68px 48px 52px}
+  #booklet::before{right:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .qcard,.progressbar i{transition:none}
+}
+
+/* ---------- 打印：只出成册文字页 ---------- */
+@media print{
+  body{background:#fff}
+  .wrap>*:not(#bookletWrap){display:none!important}
+  #bookletWrap>*:not(#booklet){display:none!important}
+  #booklet{
+    display:block!important;box-shadow:none;border:none;outline:none;
+    margin:0;padding:10px 4px;transform:none;background:#fff;
+  }
+  #booklet::before{display:none}
+  audio{display:none}
+  .tl-item{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="vtext vtext-l" aria-hidden="true">见字如面</span>
+    <span class="vtext vtext-r" aria-hidden="true">原声留存</span>
+    <span class="seal" aria-hidden="true">家书</span>
+    <p class="kicker">家 族 口 述 史</p>
+    <h1>三个问题，留住原声</h1>
+    <p class="sub">不用一次讲完一生。挑 3 个问题，陪长辈慢慢说——录下原声，或把原话照记下来，最后成一册小传。</p>
+  </header>
+
+  <div class="notice" role="note">
+    <b>先说清三件事：</b>① <b>原声为正本</b>——录音是原件，文字只是索引，方言原话照记、不必翻成普通话；
+    ② <b>数据只存在这台设备</b>，不上传、不注册，文字进度自动保存在浏览器本地；
+    ③ 这是家庭记忆册，<b>不是遗嘱</b>，不处理财产分配，重要事项请另行依法办理。录音前请先征得长辈本人同意，他不想讲的就跳过。
+  </div>
+
+  <section aria-labelledby="s1">
+    <p class="step">第 一 步</p>
+    <h2 id="s1">这是谁的故事</h2>
+    <p class="hint">填多少算多少，称呼最重要——成册时就用它。</p>
+    <div class="panel">
+      <div class="grid">
+        <div><label for="elderName">长辈姓名</label>
+          <input type="text" id="elderName" placeholder="如：王秀英" autocomplete="off"></div>
+        <div><label for="elderCall">家里怎么称呼</label>
+          <input type="text" id="elderCall" placeholder="如：奶奶 / 阿婆 / 外公" autocomplete="off"></div>
+        <div><label for="elderBirth">出生年份（可空）</label>
+          <input type="number" id="elderBirth" placeholder="如：1948" min="1900" max="2026" inputmode="numeric"></div>
+      </div>
+      <p class="small" style="margin:12px 0 0">没想好录谁？<button type="button" class="linkbtn" id="demoBtn">填一份示例看看成册效果</button>（虚构人物，随时可改）</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="s2">
+    <p class="step">第 二 步</p>
+    <h2 id="s2">选 3 个问题，慢慢聊</h2>
+    <p class="hint">每张卡可以换题，也可以从 18 题的题库里直接选。念给长辈听，用追问把细节聊出来：人名、地名、物件、那天的天气。</p>
+    <div class="progressbar" aria-hidden="true"><i id="progressFill"></i></div>
+    <p class="small" id="progressText" style="margin:0 0 16px">已记录 0 / 3 题</p>
+    <div id="cards"></div>
+    <p class="small">⚠️ 录音只存在当前页面里，刷新就会消失——<b>录完请立刻点「下载音频」备份</b>到手机或电脑。文字则会自动保存，关掉页面下次打开还在。</p>
+  </section>
+
+  <section id="bookletWrap" aria-labelledby="s3">
+    <p class="step">第 三 步</p>
+    <h2 id="s3">成册</h2>
+    <p class="hint">至少记录 1 题就能成册。下载的 HTML 成册文件会把录音一起嵌进去，离线打开也能听；打印则只出文字版。</p>
+    <div class="actions">
+      <button type="button" class="primary" id="genBtn">生成小传</button>
+      <button type="button" id="printBtn">打印 / 存 PDF</button>
+      <button type="button" id="copyBtn">复制文本</button>
+      <button type="button" class="gold" id="downloadBtn">下载 HTML 成册文件</button>
+    </div>
+    <p class="small">发家族群建议：先「复制文本」或打印存 PDF 发群里，家人点开就能看；HTML 成册文件适合自己存档备份（微信里可能打不开 HTML 文件）。</p>
+    <p class="msg" id="msg" role="status"></p>
+    <article id="booklet" aria-label="小传成册预览"></article>
+  </section>
+
+  <footer>
+    <p>原声为正本 · 本地存储 · 非遗嘱<br>
+    <button type="button" class="linkbtn" id="clearBtn">清空本机保存的全部文字进度</button></p>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- 题库：18 题，覆盖一生 ---------- */
+var BANK = [
+  {id:"q01",era:"童年",order:1,q:"小时候，您住在哪里？",follow:"那房子什么样？几间屋、谁住哪间？门口有什么树或井？邻居家姓什么？"},
+  {id:"q02",era:"童年",order:1,q:"小时候家里最难忘的一顿饭，是什么？",follow:"谁做的？什么日子吃的？食材从哪来？那味道现在还找得到吗？"},
+  {id:"q03",era:"童年",order:1,q:"小时候最怕什么，又最盼什么？",follow:"怕的是人还是事？盼的是过年、赶集，还是某样吃食？讲一件具体的。"},
+  {id:"q04",era:"童年",order:1,q:"您小时候玩什么？跟谁玩？",follow:"玩具是买的还是自己做的？玩伴叫什么名字？后来还有联系吗？"},
+  {id:"q05",era:"求学",order:2,q:"您上学时，学校是什么样的？",follow:"走多远的路？书包里装什么？哪位老师对您最好？记得他说过哪句话？"},
+  {id:"q06",era:"求学",order:2,q:"您学会的第一样本事，是谁教的？",follow:"是识字、算盘、针线还是手艺？学的时候挨过骂没有？现在还顺手吗？"},
+  {id:"q07",era:"青年",order:3,q:"您的第一份工作，是干什么的？",follow:"怎么找到的？头一个月挣多少？师傅或领导叫什么？最累的是哪一天？"},
+  {id:"q08",era:"青年",order:3,q:"年轻时，您去过最远的地方是哪？",follow:"怎么去的，走了几天？路上看见了什么？为什么去，又怎么回来的？"},
+  {id:"q09",era:"青年",order:3,q:"年轻时最得意的一件事，是什么？",follow:"当时谁在场？别人怎么夸您的？这事后来还跟人提起过吗？"},
+  {id:"q10",era:"成家",order:4,q:"您和老伴是怎么认识的？",follow:"谁介绍的？第一次见面在哪、穿的什么？当时心里怎么想的？"},
+  {id:"q11",era:"成家",order:4,q:"结婚那天，是什么样子？",follow:"办了几桌？穿什么衣裳？嫁妆或彩礼里最要紧的是哪件？谁哭了？"},
+  {id:"q12",era:"成家",order:4,q:"孩子刚出生时，您还记得什么？",follow:"在哪生的？谁在跟前？名字是谁起的，为什么起这个名？"},
+  {id:"q13",era:"时代",order:5,q:"这些年，家里变化最大的是什么？",follow:"从哪一年开始变的？添的第一件大件是什么？旧东西里最舍不得扔的是哪件？"},
+  {id:"q14",era:"时代",order:5,q:"有没有哪一年，日子特别难？",follow:"难在哪？靠什么熬过来的？谁帮过咱们家？这份情后来还上了吗？"},
+  {id:"q15",era:"时代",order:5,q:"您这辈子搬过几次家？",follow:"每次为什么搬？哪一处住得最久、最有感情？老屋现在还在吗？"},
+  {id:"q16",era:"晚年",order:6,q:"现在一天里，您最喜欢哪个时候？",follow:"早上做什么？跟谁聊天？有什么小习惯，几十年没改过？"},
+  {id:"q17",era:"晚年",order:6,q:"家里哪样老物件，您最想留给后人？",follow:"它是哪来的？陪了您多少年？希望拿到它的人记住什么？"},
+  {id:"q18",era:"晚年",order:6,q:"有什么话，想留给孙辈们？",follow:"不用讲大道理——一句您常说的话、一个做人的规矩，都好。"}
+];
+var byId = {};
+BANK.forEach(function(item){ byId[item.id] = item; });
+
+/* ---------- 状态 ---------- */
+var LS_KEY = "oral-history-v1";
+var state = { name:"", call:"", birth:"", cards:[
+  {qid:"q01", text:""}, {qid:"q07", text:""}, {qid:"q02", text:""}
+]};
+try {
+  var saved = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+  if (saved && Array.isArray(saved.cards) && saved.cards.length === 3) {
+    state.name = saved.name || ""; state.call = saved.call || ""; state.birth = saved.birth || "";
+    state.cards = saved.cards.map(function(c){
+      return { qid: byId[c.qid] ? c.qid : "q01", text: typeof c.text === "string" ? c.text : "" };
+    });
+  }
+} catch (e) { /* 本地存储不可用时按空白开始 */ }
+
+var audio = [null, null, null]; /* {blob,url,mime,dur}，只在内存，不进 localStorage */
+var recording = null;           /* {idx, recorder, stream, chunks, timer, startedAt} */
+
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function save(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function fmtTime(sec){
+  sec = Math.max(0, Math.round(sec));
+  return Math.floor(sec/60) + ":" + ("0" + (sec % 60)).slice(-2);
+}
+function callName(){ return (state.call || state.name || "长辈").trim() || "长辈"; }
+function recordedCount(){
+  var n = 0;
+  state.cards.forEach(function(c, i){ if (c.text.trim() || audio[i]) n++; });
+  return n;
+}
+
+/* ---------- 渲染问题卡 ---------- */
+var cardsEl = $("cards");
+function renderCards(){
+  cardsEl.innerHTML = "";
+  state.cards.forEach(function(card, idx){
+    var item = byId[card.qid];
+    var el = document.createElement("div");
+    el.className = "qcard" + ((card.text.trim() || audio[idx]) ? " done" : "");
+    var options = BANK.map(function(b){
+      return '<option value="' + b.id + '"' + (b.id === card.qid ? " selected" : "") + ">" +
+        esc(b.era) + " · " + esc(b.q) + "</option>";
+    }).join("");
+    el.innerHTML =
+      '<div class="qtop"><span class="era">' + esc(item.era) + '</span>' +
+      '<span class="qnum">问题 ' + (idx + 1) + ' / 3</span>' +
+      '<span class="donebadge">✓ 已记录</span></div>' +
+      '<p class="question">' + esc(item.q) + '</p>' +
+      '<p class="follow"><b>追问：</b>' + esc(item.follow) + '</p>' +
+      '<div class="qtools">' +
+        '<select aria-label="从题库选一题" data-act="pick" data-idx="' + idx + '">' + options + '</select>' +
+        '<button type="button" data-act="swap" data-idx="' + idx + '">🔀 换一题</button>' +
+      '</div>' +
+      '<div class="recrow">' +
+        '<button type="button" class="rec" data-act="rec" data-idx="' + idx + '">● 开始录音</button>' +
+        '<span class="rectime" id="rectime-' + idx + '"></span>' +
+        '<span class="recmsg" id="recmsg-' + idx + '"></span>' +
+      '</div>' +
+      '<div id="audiobox-' + idx + '"></div>' +
+      '<p class="or">或者打字记录</p>' +
+      '<label for="text-' + idx + '">原话照记（方言词照写，听不清的标〔听不清〕）</label>' +
+      '<textarea id="text-' + idx + '" data-idx="' + idx + '" placeholder="如：那阵子住老屋，灶台边上……"></textarea>' +
+      '<div class="charcount" id="count-' + idx + '"></div>';
+    cardsEl.appendChild(el);
+    var ta = el.querySelector("textarea");
+    ta.value = card.text;
+    updateCount(idx);
+    renderAudioBox(idx);
+  });
+  updateProgress();
+}
+function updateCount(idx){
+  var el = $("count-" + idx);
+  if (el) el.textContent = state.cards[idx].text.length + " 字 · 已自动保存到本机";
+}
+function updateProgress(){
+  var n = recordedCount();
+  $("progressFill").style.width = (n / 3 * 100) + "%";
+  $("progressText").textContent = "已记录 " + n + " / 3 题" +
+    (n === 3 ? "，三题齐了，可以成册了。" : n > 0 ? "，已经可以成册，录满 3 题更完整。" : "");
+}
+function renderAudioBox(idx){
+  var box = $("audiobox-" + idx);
+  if (!box) return;
+  if (!audio[idx]) { box.innerHTML = ""; return; }
+  box.innerHTML =
+    '<audio controls preload="metadata" src="' + audio[idx].url + '"></audio>' +
+    '<div class="recrow">' +
+      '<button type="button" data-act="dlaudio" data-idx="' + idx + '">⬇ 下载音频备份</button>' +
+      '<button type="button" data-act="delaudio" data-idx="' + idx + '">删掉重录</button>' +
+      '<span class="recmsg">时长约 ' + fmtTime(audio[idx].dur) + '。刷新页面后录音会消失，请先下载。</span>' +
+    '</div>';
+}
+function setRecMsg(idx, text, isErr){
+  var el = $("recmsg-" + idx);
+  if (el) { el.textContent = text; el.className = "recmsg" + (isErr ? " err" : ""); }
+}
+
+/* ---------- 换题 / 选题 ---------- */
+function changeQuestion(idx, newQid){
+  if (newQid === state.cards[idx].qid) return;
+  if (recording) { setRecMsg(idx, "正在录音，先停止录音再换题。", true); renderCards(); return; }
+  if (state.cards.some(function(c, i){ return i !== idx && c.qid === newQid; })) {
+    $("msg").textContent = "这一题已经在另一张卡上了，换一题吧，免得成册时重复。";
+    renderCards(); return;
+  }
+  if ((state.cards[idx].text.trim() || audio[idx]) &&
+      !confirm("这一题已经有记录，换题会清掉这张卡的文字和录音。确定换吗？")) {
+    renderCards(); return;
+  }
+  if (audio[idx]) { URL.revokeObjectURL(audio[idx].url); audio[idx] = null; }
+  state.cards[idx] = { qid: newQid, text: "" };
+  save(); renderCards();
+}
+function swapQuestion(idx){
+  var used = state.cards.map(function(c){ return c.qid; });
+  var pool = BANK.filter(function(b){ return used.indexOf(b.id) === -1; });
+  var next = pool[Math.floor(Math.random() * pool.length)];
+  changeQuestion(idx, next.id);
+}
+
+/* ---------- 录音 ---------- */
+function pickMime(){
+  if (typeof MediaRecorder === "undefined") return "";
+  var candidates = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
+  for (var i = 0; i < candidates.length; i++) {
+    if (MediaRecorder.isTypeSupported(candidates[i])) return candidates[i];
+  }
+  return "";
+}
+function extOf(mime){
+  if (mime.indexOf("mp4") > -1) return "m4a";
+  if (mime.indexOf("ogg") > -1) return "ogg";
+  return "webm";
+}
+function startRecording(idx){
+  if (recording) { setRecMsg(idx, "另一题正在录音，先停止那一题。", true); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia ||
+      typeof MediaRecorder === "undefined") {
+    setRecMsg(idx, "这个浏览器不支持录音（或不是安全页面）。没关系，用下面的文字记录，原话照记一样珍贵。", true);
+    return;
+  }
+  setRecMsg(idx, "正在打开麦克风…");
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+    var mime = pickMime();
+    var recorder;
+    try { recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); }
+    catch (e) { recorder = new MediaRecorder(stream); }
+    recording = { idx: idx, recorder: recorder, stream: stream, chunks: [], startedAt: Date.now(), timer: null };
+    recorder.ondataavailable = function(ev){ if (ev.data && ev.data.size) recording.chunks.push(ev.data); };
+    recorder.onstop = function(){ finishRecording(); };
+    recorder.start(250);
+    var btn = cardsEl.querySelector('[data-act="rec"][data-idx="' + idx + '"]');
+    if (btn) { btn.textContent = "■ 停止录音"; btn.classList.add("recording"); }
+    setRecMsg(idx, "录音中，慢慢说，不用赶。");
+    recording.timer = setInterval(function(){
+      var t = $("rectime-" + idx);
+      if (t) t.textContent = fmtTime((Date.now() - recording.startedAt) / 1000);
+    }, 500);
+  }).catch(function(err){
+    var name = err && err.name ? err.name : "";
+    var msg = "麦克风没打开，请用文字记录。";
+    if (name === "NotAllowedError" || name === "SecurityError")
+      msg = "麦克风权限被拒绝了。在浏览器地址栏旁允许麦克风，或直接用文字记录。";
+    else if (name === "NotFoundError")
+      msg = "没找到麦克风设备，请用文字记录。";
+    else if (!window.isSecureContext)
+      msg = "当前页面不是安全上下文，浏览器不让录音。用 https 或 localhost 打开可录；现在先用文字记录。";
+    setRecMsg(idx, msg, true);
+  });
+}
+function stopRecording(){
+  if (!recording) return;
+  clearInterval(recording.timer);
+  try { recording.recorder.stop(); } catch (e) { finishRecording(); }
+}
+function finishRecording(){
+  if (!recording) return;
+  var idx = recording.idx;
+  var mime = recording.recorder.mimeType || pickMime() || "audio/webm";
+  var blob = new Blob(recording.chunks, { type: mime });
+  var dur = (Date.now() - recording.startedAt) / 1000;
+  recording.stream.getTracks().forEach(function(t){ t.stop(); });
+  recording = null;
+  if (audio[idx]) URL.revokeObjectURL(audio[idx].url);
+  audio[idx] = { blob: blob, url: URL.createObjectURL(blob), mime: mime, dur: dur };
+  var btn = cardsEl.querySelector('[data-act="rec"][data-idx="' + idx + '"]');
+  if (btn) { btn.textContent = "● 重新录音"; btn.classList.remove("recording"); }
+  var t = $("rectime-" + idx); if (t) t.textContent = "";
+  setRecMsg(idx, "录好了，先回放听听，再下载备份。");
+  renderAudioBox(idx);
+  renderCardsDone(idx);
+  updateProgress();
+}
+function renderCardsDone(idx){
+  var cardEl = cardsEl.children[idx];
+  if (cardEl) cardEl.classList.toggle("done", !!(state.cards[idx].text.trim() || audio[idx]));
+}
+function downloadAudio(idx){
+  if (!audio[idx]) return;
+  var item = byId[state.cards[idx].qid];
+  var a = document.createElement("a");
+  a.href = audio[idx].url;
+  a.download = callName() + "-" + item.era + "-" + item.q.replace(/[？?，。、\s]/g, "") +
+               "." + extOf(audio[idx].mime);
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- 卡片事件（委托） ---------- */
+cardsEl.addEventListener("click", function(ev){
+  var btn = ev.target.closest("[data-act]");
+  if (!btn) return;
+  var idx = Number(btn.getAttribute("data-idx"));
+  var act = btn.getAttribute("data-act");
+  if (act === "swap") swapQuestion(idx);
+  else if (act === "rec") { (recording && recording.idx === idx) ? stopRecording() : startRecording(idx); }
+  else if (act === "dlaudio") downloadAudio(idx);
+  else if (act === "delaudio") {
+    if (audio[idx]) { URL.revokeObjectURL(audio[idx].url); audio[idx] = null; }
+    renderAudioBox(idx); renderCardsDone(idx); updateProgress();
+    setRecMsg(idx, "已删掉，可以重录。");
+  }
+});
+cardsEl.addEventListener("change", function(ev){
+  if (ev.target.getAttribute("data-act") === "pick") {
+    changeQuestion(Number(ev.target.getAttribute("data-idx")), ev.target.value);
+  }
+});
+cardsEl.addEventListener("input", function(ev){
+  if (ev.target.tagName === "TEXTAREA") {
+    var idx = Number(ev.target.getAttribute("data-idx"));
+    state.cards[idx].text = ev.target.value;
+    save(); updateCount(idx); renderCardsDone(idx); updateProgress();
+  }
+});
+
+/* ---------- 长辈信息 ---------- */
+function bindInfo(id, key){
+  var el = $(id);
+  el.value = state[key] || "";
+  el.addEventListener("input", function(){ state[key] = el.value; save(); });
+}
+bindInfo("elderName", "name"); bindInfo("elderCall", "call"); bindInfo("elderBirth", "birth");
+
+$("demoBtn").addEventListener("click", function(){
+  if (recording) { $("msg").textContent = "正在录音，先停止录音再看示例。"; return; }
+  var hasData = state.name.trim() || state.call.trim() ||
+    state.cards.some(function(c){ return c.text.trim(); }) || audio.some(Boolean);
+  if (hasData && !confirm("你已经有记录了。填示例会覆盖现在的姓名和全部文字/录音，确定吗？")) return;
+  state.name = "王秀英"; state.call = "奶奶"; state.birth = "1948";
+  state.cards = [
+    { qid:"q01", text:"那阵子住在河边老屋，三间土房，我跟姐姐睡西屋。门口有棵枣树，秋天打枣，邻居李婶总来帮忙，枣子分她一筐。（示例文字）" },
+    { qid:"q07", text:"头一份工在供销社站柜台，十六岁去的，一个月十八块。师傅姓周，教我打算盘，说账要清、人要和气。（示例文字）" },
+    { qid:"q02", text:"最难忘是有一年冬至，娘包的白菜猪肉饺子，肉就二两，剁得细细的，蘸醋吃，香得现在都记得。（示例文字）" }
+  ];
+  audio.forEach(function(a, i){ if (a) { URL.revokeObjectURL(a.url); audio[i] = null; } });
+  $("elderName").value = state.name; $("elderCall").value = state.call; $("elderBirth").value = state.birth;
+  save(); renderCards(); generateBooklet();
+  $("booklet").scrollIntoView({ behavior:"smooth" });
+});
+
+/* ---------- 成册 ---------- */
+function sortedEntries(){
+  return state.cards.map(function(c, i){
+    return { item: byId[c.qid], text: c.text.trim(), audio: audio[i], idx: i };
+  }).filter(function(e){ return e.text || e.audio; })
+    .sort(function(a, b){ return a.item.order - b.item.order || a.idx - b.idx; });
+}
+function birthLine(){
+  var y = parseInt(state.birth, 10);
+  if (!y || y < 1900 || y > 2026) return "";
+  var age = new Date().getFullYear() - y;
+  return "生于 " + y + " 年，今年约 " + age + " 岁";
+}
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear() + " 年 " + (d.getMonth() + 1) + " 月 " + d.getDate() + " 日";
+}
+function bookletHTML(entries, audioSrcs){
+  var name = (state.name || "").trim();
+  var title = name ? name + "小传" : callName() + "小传";
+  var subParts = [];
+  if (name && state.call.trim()) subParts.push("家里称呼：" + state.call.trim());
+  if (birthLine()) subParts.push(birthLine());
+  subParts.push("口述于 " + todayStr());
+  var eras = entries.map(function(e){ return e.item.era; })
+    .filter(function(v, i, arr){ return arr.indexOf(v) === i; }).join("、");
+  var items = entries.map(function(e, i){
+    var body = e.text
+      ? '<p class="tl-a">' + esc(e.text) + "</p>"
+      : '<p class="tl-a">（这一段只有原声，请听录音。）</p>';
+    var audioHtml = "";
+    if (audioSrcs && audioSrcs[e.idx]) {
+      audioHtml = '<audio controls preload="metadata" src="' + audioSrcs[e.idx] + '"></audio>' +
+        '<p class="tl-audio-note">▶ 原声为正本，文字为索引。</p>';
+    } else if (e.audio) {
+      audioHtml = '<p class="tl-audio-note">▶ 本段有原声录音（时长约 ' + fmtTime(e.audio.dur) +
+        '），请听随册保存的音频文件；原声为正本，文字为索引。</p>';
+    }
+    return '<div class="tl-item"><p class="tl-era">' + esc(e.item.era) + '</p>' +
+      '<p class="tl-q">' + esc(e.item.q) + "</p>" + body + audioHtml + "</div>";
+  }).join("");
+  return '<p class="bk-kicker">家 族 口 述 史</p>' +
+    '<h2 class="bk-title">' + esc(title) + "</h2>" +
+    '<p class="bk-sub">' + esc(subParts.join(" · ")) + "</p>" +
+    '<hr class="bk-rule">' +
+    '<p class="bk-intro">这一册收了 ' + entries.length + " 段口述，讲的是" + esc(eras) +
+      "时候的事。话是" + esc(callName()) + "亲口说的，原话照记，方言未改；有录音的段落，以原声为正本。</p>" +
+    '<div class="timeline">' + items + "</div>" +
+    '<div class="bk-foot">本册由家人陪谈记录，数据保存在本机、未上传任何服务器。' +
+      "这是家庭记忆册，不是遗嘱，不涉及财产分配；重要事项请另行依法办理。<br>" +
+      "记录日期：" + todayStr() + " · 共 " + entries.length + " 段</div>";
+}
+function generateBooklet(){
+  var entries = sortedEntries();
+  if (!entries.length) {
+    $("msg").textContent = "先记录至少 1 题（录音或打字），再生成小传。也可以点上面的「填一份示例」先看效果。";
+    return false;
+  }
+  var srcs = {};
+  entries.forEach(function(e){ if (e.audio) srcs[e.idx] = e.audio.url; });
+  var bk = $("booklet");
+  bk.innerHTML = bookletHTML(entries, srcs);
+  bk.classList.add("show");
+  $("msg").textContent = "小传已生成（" + entries.length + " 段）。改了文字或换了题，记得重新点「生成小传」。";
+  return true;
+}
+function bookletText(entries){
+  var name = (state.name || "").trim();
+  var lines = ["《" + (name ? name + "小传" : callName() + "小传") + "》"];
+  var sub = [];
+  if (name && state.call.trim()) sub.push("家里称呼：" + state.call.trim());
+  if (birthLine()) sub.push(birthLine());
+  sub.push("口述于 " + todayStr());
+  lines.push(sub.join(" · "), "");
+  entries.forEach(function(e){
+    lines.push("【" + e.item.era + "】" + e.item.q);
+    lines.push(e.text || "（这一段只有原声，请听录音。）");
+    if (e.audio) lines.push("（本段有原声录音，时长约 " + fmtTime(e.audio.dur) + "，原声为正本。）");
+    lines.push("");
+  });
+  lines.push("—— 本册由家人陪谈记录，数据保存在本机、未上传。这是家庭记忆册，不是遗嘱，不涉及财产分配。");
+  return lines.join("\n");
+}
+function blobToDataURL(blob){
+  return new Promise(function(resolve){
+    var r = new FileReader();
+    r.onload = function(){ resolve(r.result); };
+    r.onerror = function(){ resolve(""); };
+    r.readAsDataURL(blob);
+  });
+}
+var BOOKLET_CSS =
+  "body{margin:0;background:#faf5ec;color:#2b2118;font-family:'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.7}" +
+  ".page{max-width:760px;margin:0 auto;padding:44px 28px 64px;background:#fffdf6;min-height:100vh}" +
+  ".bk-kicker{text-align:center;letter-spacing:.4em;color:#b7791f;font-size:13px}" +
+  ".bk-title{font-family:'Songti SC','SimSun',serif;text-align:center;font-size:40px;margin:10px 0 4px}" +
+  ".bk-sub{text-align:center;color:#7a6a58}" +
+  ".bk-rule{border:none;border-top:2px solid #9a3b26;width:72px;margin:18px auto}" +
+  ".bk-intro{text-indent:2em}" +
+  ".timeline{position:relative;margin-top:30px;padding-left:30px}" +
+  ".timeline::before{content:'';position:absolute;left:9px;top:8px;bottom:8px;width:2px;background:#e6d9c3}" +
+  ".tl-item{position:relative;padding-bottom:30px}" +
+  ".tl-item::before{content:'';position:absolute;left:-30px;top:8px;width:14px;height:14px;border-radius:50%;background:#faf5ec;border:3px solid #9a3b26}" +
+  ".tl-era{color:#9a3b26;font-size:14px;letter-spacing:.25em;margin:0}" +
+  ".tl-q{font-family:'Songti SC','SimSun',serif;font-size:23px;margin:4px 0 8px}" +
+  ".tl-a{white-space:pre-wrap;text-indent:2em;margin:0}" +
+  ".tl-audio-note{color:#7a6a58;font-size:14.5px}" +
+  "audio{width:100%;margin-top:10px}" +
+  ".bk-foot{margin-top:26px;border-top:1px solid #e6d9c3;padding-top:16px;color:#7a6a58;font-size:14.5px}" +
+  "@media print{body{background:#fff}audio{display:none}.tl-item{break-inside:avoid}}";
+
+$("genBtn").addEventListener("click", function(){
+  if (generateBooklet()) $("booklet").scrollIntoView({ behavior:"smooth" });
+});
+$("printBtn").addEventListener("click", function(){
+  if (generateBooklet()) setTimeout(function(){ window.print(); }, 60);
+});
+$("copyBtn").addEventListener("click", function(){
+  var entries = sortedEntries();
+  if (!entries.length) { $("msg").textContent = "先记录至少 1 题，再复制文本。"; return; }
+  var text = bookletText(entries);
+  function done(ok){ $("msg").textContent = ok
+    ? "文本已复制，可以粘贴到微信、备忘录或文档里。"
+    : "复制没成功，请长按小传文字手动复制，或用打印存 PDF。"; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function(){ done(true); },
+      function(){ done(fallbackCopy(text)); });
+  } else { done(fallbackCopy(text)); }
+});
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  var ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  ta.remove(); return ok;
+}
+$("downloadBtn").addEventListener("click", function(){
+  var entries = sortedEntries();
+  if (!entries.length) { $("msg").textContent = "先记录至少 1 题，再下载成册文件。"; return; }
+  $("msg").textContent = "正在打包成册文件（录音会嵌进去）…";
+  var jobs = entries.map(function(e){
+    return e.audio ? blobToDataURL(e.audio.blob).then(function(u){ return [e.idx, u]; })
+                   : Promise.resolve([e.idx, ""]);
+  });
+  Promise.all(jobs).then(function(pairs){
+    var srcs = {};
+    pairs.forEach(function(p){ if (p[1]) srcs[p[0]] = p[1]; });
+    var name = (state.name || "").trim();
+    var title = (name ? name + "小传" : callName() + "小传");
+    var html = "<!DOCTYPE html>\n<html lang=\"zh-CN\"><head><meta charset=\"UTF-8\">" +
+      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
+      "<title>" + esc(title) + "</title><style>" + BOOKLET_CSS + "</style></head>" +
+      "<body><main class=\"page\">" + bookletHTML(entries, srcs) + "</main></body></html>";
+    var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = title + ".html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    $("msg").textContent = "成册文件已下载：离线打开就能看、能听录音。建议再转发一份给家人备份。";
+  });
+});
+$("clearBtn").addEventListener("click", function(){
+  if (recording) { $("msg").textContent = "正在录音，先停止录音再清空。"; return; }
+  if (!confirm("确定清空本机保存的姓名、称呼和全部文字记录吗？此操作不可恢复（已下载的音频和成册文件不受影响）。")) return;
+  try { localStorage.removeItem(LS_KEY); } catch (e) {}
+  state = { name:"", call:"", birth:"", cards:[
+    { qid:"q01", text:"" }, { qid:"q07", text:"" }, { qid:"q02", text:"" } ] };
+  audio.forEach(function(a, i){ if (a) { URL.revokeObjectURL(a.url); audio[i] = null; } });
+  $("elderName").value = ""; $("elderCall").value = ""; $("elderBirth").value = "";
+  $("booklet").classList.remove("show"); $("booklet").innerHTML = "";
+  save(); renderCards();
+  $("msg").textContent = "已清空，可以从头开始。";
+});
+
+renderCards();
+</script>
+</body>
+</html>
