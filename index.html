@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>租房押金避坑 · 签约体检 + 入住留证 + 退租材料包</title>
+<meta name="description" content="签约前体检清单、入住留证交接单、退租材料包。无注册，数据只存本机浏览器，不上传。非法律意见。">
+<style>
+/* ===== 公文 / 单据风：白纸 · 蓝黑墨水 · 红色印章 ===== */
+:root{
+  color-scheme:light;
+  --desk:#d8d5cb;            /* 桌面 */
+  --paper:#fffef9;           /* 白纸 */
+  --paper2:#f7f9fc;          /* 填写栏底 */
+  --ink:#1b2a3d;             /* 蓝黑墨水 */
+  --ink2:#24466e;            /* 墨蓝 */
+  --muted:#5d6b7d;
+  --line:#b9c0cc;            /* 表格线 */
+  --line-soft:#dde3ec;
+  --seal:#b3271e;            /* 印章红 */
+  --seal-soft:#fdf3f1;
+  --serif:"Songti SC","STSong","SimSun","NSimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--sans);background:var(--desk);color:var(--ink);line-height:1.55;
+  background-image:radial-gradient(rgba(27,42,61,.05) 1px,transparent 1px);background-size:22px 22px}
+/* 整页是一张纸 */
+.wrap{max-width:780px;margin:0 auto;background:var(--paper);min-height:100vh;
+  padding:22px 18px 90px;box-shadow:0 0 0 1px rgba(27,42,61,.12),0 6px 28px rgba(27,42,61,.22)}
+@media(max-width:560px){.wrap{padding:18px 14px 80px}}
+
+/* ---------- 红头文件式页眉 ---------- */
+header{position:relative;text-align:center;padding:2px 0 4px}
+.doc-meta{display:flex;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:.28em;
+  color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:7px;margin-bottom:16px}
+h1{font-family:var(--serif);font-size:31px;font-weight:700;margin:0 0 8px;
+  letter-spacing:.22em;text-indent:.22em;color:var(--ink);padding:0 54px}
+.sub{color:var(--muted);font-size:13.5px;margin:0 auto;max-width:34em}
+header::after{content:"";display:block;margin:16px auto 0;height:5px;
+  border-top:2.5px solid var(--seal);border-bottom:1px solid var(--seal)}
+/* 方形印章（装饰） */
+.seal{position:absolute;top:38px;right:0;width:60px;height:60px;display:grid;
+  grid-template-columns:1fr 1fr;place-items:center;padding:5px;
+  font-family:var(--serif);font-weight:700;font-size:19px;line-height:1;color:var(--seal);
+  border:2.5px solid var(--seal);border-radius:7px;transform:rotate(-8deg);opacity:.88;
+  box-shadow:inset 0 0 0 1.5px rgba(179,39,30,.55);pointer-events:none;background:rgba(255,254,249,.35)}
+@media(max-width:560px){.seal{width:50px;height:50px;font-size:16px;top:40px}h1{font-size:26px;padding:0 44px}}
+.badges{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:14px 0 0}
+.badge{border:1px solid var(--ink2);color:var(--ink2);background:#eef3fa;
+  font-size:12px;letter-spacing:.12em;padding:3px 10px 3px 12px;border-radius:2px;font-weight:600}
+/* 须知栏 */
+.notice{background:var(--seal-soft);border:1px solid #d8a49c;border-left:4px solid var(--seal);
+  border-radius:2px;padding:11px 14px;font-size:13px;margin:14px 0;text-align:left}
+.notice strong{color:var(--seal)}
+
+/* ---------- 页签：单据联次 ---------- */
+nav.tabs{position:sticky;top:0;z-index:10;display:flex;gap:0;background:var(--paper);
+  padding:12px 0 0;border-bottom:2px solid var(--ink)}
+nav.tabs button{flex:1;appearance:none;border:1px solid var(--line);border-bottom:0;
+  background:#e9edf3;border-radius:3px 3px 0 0;padding:11px 2px;margin-right:-1px;
+  font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:.04em;
+  color:var(--muted);cursor:pointer}
+nav.tabs button:last-child{margin-right:0}
+nav.tabs button.on{background:var(--ink2);border-color:var(--ink2);color:#fff;
+  box-shadow:inset 0 -3px 0 var(--seal)}
+section.panel{display:none}section.panel.on{display:block}
+
+/* ---------- 卡片 = 分栏单据 ---------- */
+.card{background:#fff;border:1px solid var(--line);border-top:3px solid var(--ink2);
+  border-radius:2px;padding:16px;margin:14px 0;box-shadow:0 1px 3px rgba(27,42,61,.08)}
+.card h2{font-family:var(--serif);font-size:19px;letter-spacing:.08em;margin:0 0 4px;color:var(--ink)}
+.card h2::before{content:"■";color:var(--seal);font-size:11px;vertical-align:3px;margin-right:8px}
+.card h3{font-family:var(--serif);font-size:16px;letter-spacing:.06em;margin:20px 0 8px;
+  padding-bottom:5px;border-bottom:1px dashed var(--line)}
+.hint{color:var(--muted);font-size:13px;margin:0 0 10px}
+
+/* 进度：刻度尺 */
+.progress{height:11px;border:1px solid var(--ink);border-radius:1px;overflow:hidden;margin:10px 0 4px;
+  background:repeating-linear-gradient(90deg,#eef1f6 0 9px,#d7dee9 9px 10px)}
+.progress i{display:block;height:100%;width:0;transition:width .25s;
+  background:repeating-linear-gradient(90deg,var(--ink2) 0 9px,#1a3557 9px 10px)}
+.ptext{font-size:12px;color:var(--muted);letter-spacing:.06em}
+
+/* ---------- 清单行 = 表格行 ---------- */
+.item{display:flex;gap:11px;padding:12px 2px;border-bottom:1px solid var(--line-soft)}
+.item:last-child{border-bottom:0}
+.item input[type=checkbox]{width:22px;height:22px;flex:0 0 auto;margin:1px 0 0;
+  accent-color:var(--ink2);cursor:pointer}
+.item .t{font-weight:700;font-size:15px}
+.item.done .t{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--seal);text-decoration-thickness:1.5px}
+.why{font-size:13px;color:var(--muted);margin:2px 0}
+/* 话术引用栏 */
+.script{background:#f2f5fa;border-left:3px solid var(--ink2);
+  border-top:1px dashed #b9c8dd;border-bottom:1px dashed #b9c8dd;
+  padding:8px 11px;font-size:13.5px;margin-top:7px;color:var(--ink)}
+.script button,.btn{appearance:none;border:1.5px solid var(--ink2);color:var(--ink2);background:#fff;
+  border-radius:2px;padding:6px 15px;font-size:13px;font-weight:700;letter-spacing:.08em;
+  cursor:pointer;margin-top:7px;font-family:var(--sans)}
+.script button:active,.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--ink2);color:#fff;box-shadow:inset 0 -3px 0 rgba(179,39,30,.85)}
+.btn.danger{border-color:var(--seal);color:var(--seal)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--seal);outline-offset:1px}
+
+/* ---------- 表单填写栏 ---------- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px 14px}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.grid .full{grid-column:1/-1}}
+label.f{display:block;font-size:13px;color:var(--ink);font-weight:700;letter-spacing:.05em}
+label.f input,label.f textarea{width:100%;margin-top:5px;border:1px solid #aeb9c9;
+  border-bottom:2px solid #7d8ea8;border-radius:2px;padding:11px 12px;font-size:16px;
+  color:var(--ink);background:var(--paper2);font-family:inherit}
+label.f input::placeholder,label.f textarea::placeholder{color:#9aa7b8;font-weight:400}
+label.f input:focus,label.f textarea:focus{background:#fff;border-color:var(--ink2);outline:none;
+  box-shadow:0 0 0 2px rgba(36,70,110,.18)}
+
+/* ---------- 房间子表 ---------- */
+.room{border:1.5px solid #8fa0b8;border-radius:2px;margin:12px 0;background:#fff;overflow:hidden}
+.roomhead{display:flex;gap:8px;align-items:center;background:#e8edf5;
+  border-bottom:1.5px solid #8fa0b8;padding:7px 12px}
+.roomhead input{flex:1;border:0;background:transparent;font-family:var(--serif);
+  font-size:17px;font-weight:700;letter-spacing:.1em;color:var(--ink);padding:4px 2px;min-width:0}
+.roomhead input:focus{outline:none;background:#fff;box-shadow:inset 0 -2px 0 var(--ink2)}
+.roomhead button{appearance:none;border:1px solid var(--seal);background:#fff;color:var(--seal);
+  border-radius:2px;font-size:12px;font-weight:700;letter-spacing:.1em;padding:4px 10px;
+  cursor:pointer;flex:0 0 auto}
+.rrow{display:grid;grid-template-columns:52px auto 1fr;gap:9px;align-items:center;
+  padding:9px 12px;border-top:1px solid var(--line-soft)}
+.rrow:first-of-type{border-top:0}
+.rrow .rn{font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:.08em}
+.seg{display:flex;border:1.5px solid var(--ink);border-radius:2px;overflow:hidden}
+.seg button{appearance:none;border:0;background:#fff;padding:8px 13px;font-size:13px;
+  font-weight:700;color:var(--muted);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.sel-good{background:var(--ink2);color:#fff}
+.seg button.sel-bad{background:var(--seal);color:#fff}
+.rrow input.note{width:100%;border:0;border-bottom:1px dashed #93a3ba;border-radius:0;
+  padding:8px 4px;font-size:14px;min-width:0;background:#fbfcfe;color:var(--ink);font-family:inherit}
+.rrow input.note:focus{outline:none;border-bottom:1.5px solid var(--ink2);background:#fff}
+@media(max-width:520px){.rrow{grid-template-columns:44px auto 1fr;padding:9px 9px}.seg button{padding:8px 10px}}
+
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0 2px}
+.actions .btn{margin-top:0;padding:11px 20px;font-size:14px}
+/* 确认文本 = 带横线的附页 */
+textarea.out{width:100%;min-height:190px;border:1.5px solid #8fa0b8;border-radius:2px;
+  padding:6px 14px;font-size:13.5px;line-height:27px;font-family:var(--serif);color:var(--ink);
+  background:repeating-linear-gradient(#fff 0 26px,#dbe2ee 26px 27px)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:#fff;padding:11px 20px;border-radius:2px;
+  border-left:4px solid var(--seal);font-size:14px;letter-spacing:.05em;opacity:0;
+  pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center;
+  box-shadow:0 6px 20px rgba(27,42,61,.35)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{color:var(--muted);font-size:12px;letter-spacing:.08em;padding:18px 2px 0;text-align:center;
+  border-top:3px double var(--line);margin-top:22px}
+
+/* ---------- 交接单：可签字正式单据（屏幕预览 + 打印） ---------- */
+#printSheet{position:relative;background:#fff;border:2.5px solid var(--ink);
+  outline:1px solid var(--ink);outline-offset:4px;border-radius:0;
+  padding:28px 22px 36px;margin:20px 4px;font-size:14px;font-family:var(--serif);color:#14202f}
+#printSheet h2{text-align:center;font-size:23px;font-weight:700;margin:0 0 6px;
+  letter-spacing:.34em;text-indent:.34em;padding-bottom:12px;
+  border-bottom:5px double var(--seal)}
+#printSheet .psub{text-align:center;color:var(--muted);font-size:12px;
+  letter-spacing:.05em;margin:10px 0 14px}
+#printSheet table{width:100%;border-collapse:collapse;margin:12px 0;border:1.5px solid var(--ink)}
+#printSheet th,#printSheet td{overflow-wrap:anywhere;border:1px solid #6b7a8f;
+  padding:7px 10px;text-align:left;vertical-align:top;font-size:13.5px}
+#printSheet th{background:#e9edf3;width:26%;font-weight:700;letter-spacing:.04em}
+#printSheet .sig{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:42px;font-size:14px}
+#printSheet .sig div{border-bottom:1px solid #4a5869;padding-bottom:34px;letter-spacing:.06em}
+/* 圆形「留证」印章压在签字区 */
+#printSheet::after{content:"留证";position:absolute;right:30px;bottom:16px;
+  width:86px;height:86px;border:3px solid rgba(179,39,30,.88);border-radius:50%;
+  box-shadow:inset 0 0 0 1.5px rgba(179,39,30,.6);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-weight:700;font-size:27px;letter-spacing:.22em;text-indent:.22em;
+  color:rgba(179,39,30,.88);transform:rotate(-12deg);opacity:.85;pointer-events:none}
+.bad-mark{color:var(--seal);font-weight:700}
+@media(max-width:520px){#printSheet{padding:22px 14px 32px;margin:18px 2px}
+  #printSheet h2{font-size:20px}#printSheet::after{width:72px;height:72px;font-size:23px;right:16px}}
+
+/* ---------- 打印：只出交接单 ---------- */
+@media print{
+  @page{margin:14mm}
+  body{background:#fff;background-image:none}
+  .wrap{padding:0;max-width:none;min-height:0;box-shadow:none;background:#fff}
+  header,nav.tabs,.no-print,footer,.toast{display:none!important}
+  section.panel{display:none!important}
+  #panel-handover{display:block!important}
+  #panel-handover>*{display:none!important}
+  #panel-handover>#printSheet{display:block!important}
+  #printSheet{margin:6px;padding:26px 22px 36px;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printSheet::after{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="doc-meta" aria-hidden="true"><span>租房留证单据</span><span>本机存档</span></div>
+  <div class="seal" aria-hidden="true"><span>留</span><span>证</span><span>专</span><span>用</span></div>
+  <h1>租房押金避坑</h1>
+  <p class="sub">签约前先问清 · 入住当天留证 · 退租时有材料。把「说不清」变成「有记录」。</p>
+  <div class="badges"><span class="badge">无注册</span><span class="badge">数据只存本机</span><span class="badge">不上传</span><span class="badge">可打印交接单</span></div>
+  <div class="notice"><strong>先说清：</strong>这只是清单与留证提示工具，<strong>不是法律意见</strong>，也不承诺能追回押金。合同怎么约定、当地规则如何，以合同原文和当地主管部门/专业人士意见为准。填的内容只存在你这台设备的浏览器里（localStorage），换设备或清缓存会丢，重要的请打印或复制保存。</div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button data-tab="check" class="on">① 签约体检</button>
+  <button data-tab="handover">② 入住留证</button>
+  <button data-tab="moveout">③ 退租材料包</button>
+</nav>
+
+<!-- ① 签约前体检 -->
+<section class="panel on" id="panel-check">
+  <div class="card">
+    <h2>签约前体检清单</h2>
+    <p class="hint">每一项都问到有明确答复、最好写进合同或聊天记录，再勾掉。话术可以直接复制发给房东/中介。</p>
+    <div class="progress"><i id="checkBar"></i></div>
+    <div class="ptext" id="checkText"></div>
+    <div id="checkList"></div>
+  </div>
+  <div class="card">
+    <h2>问完之后</h2>
+    <p class="hint">答复含糊的项，先别急着交钱：把口头承诺补一句文字确认（「我确认一下：……对吗？」），对方回「对」就是一条记录。押金、首期租金尽量走可查的转账并备注用途，收据拍照存好。</p>
+    <div class="actions"><button class="btn primary" data-goto="handover">下一步：入住留证 →</button></div>
+  </div>
+</section>
+
+<!-- ② 入住留证 -->
+<section class="panel" id="panel-handover">
+  <div class="card no-print">
+    <h2>入住留证交接单</h2>
+    <p class="hint">入住当天和房东/室友一起填，填完生成交接单：打印签字，或复制文本发到群里请对方回复确认。自动保存在本机。</p>
+    <div class="grid">
+      <label class="f">房东/出租方<input id="f_landlord" placeholder="姓名"></label>
+      <label class="f">租客<input id="f_tenant" placeholder="姓名"></label>
+      <label class="f full">房屋地址<input id="f_address" placeholder="小区 / 楼栋 / 房号"></label>
+      <label class="f">交接日期<input id="f_date" type="date"></label>
+      <label class="f">租期<input id="f_term" placeholder="如 2026-01-01 至 2026-12-31"></label>
+      <label class="f">押金（元）<input id="f_deposit" inputmode="decimal" placeholder="如 3000"></label>
+      <label class="f">月租金（元）<input id="f_rent" inputmode="decimal" placeholder="如 3000"></label>
+      <label class="f">水表读数<input id="f_water" placeholder="数字 + 单位"></label>
+      <label class="f">电表读数<input id="f_elec" placeholder="数字 + 单位"></label>
+      <label class="f">燃气表读数<input id="f_gas" placeholder="数字 + 单位"></label>
+      <label class="f">押金付款凭证<input id="f_payment" placeholder="渠道/日期/收款方，如 转账 1月1日"></label>
+      <label class="f">钥匙/门卡<input id="f_keys" placeholder="如 大门钥匙2把、门卡1张"></label>
+      <label class="f full">其他约定<textarea id="f_notes" rows="2" placeholder="如：押金退还时限、维修分工等口头约定，写在这里"></textarea></label>
+    </div>
+    <h3>逐房间物品状态</h3>
+    <p class="hint">每项选「好」或「有损」，有损的在备注里写清位置和样子（例：客厅墙面靠窗处有 2 处钉孔）。没查的先别选，交接单会标「未查」。</p>
+    <div id="rooms"></div>
+    <div class="actions"><button class="btn" id="addRoom">＋ 添加房间</button></div>
+    <h3>拍照清单（拍完勾掉）</h3>
+    <div class="progress"><i id="photoBar"></i></div>
+    <div class="ptext" id="photoText"></div>
+    <div id="photoList"></div>
+  </div>
+
+  <div id="printSheet" aria-label="交接单预览"></div>
+
+  <div class="card no-print">
+    <h2>发给房东/室友共同确认</h2>
+    <p class="hint">复制下面文本发给房东/室友，请对方回复「确认无误」。文本含姓名、地址和押金金额，尽量私聊或小群发送，别发大群。打印版可签字各留一份。</p>
+    <textarea class="out" id="shareText" readonly></textarea>
+    <div class="actions">
+      <button class="btn primary" id="copyShare">复制确认文本</button>
+      <button class="btn" id="printBtn">打印 / 存 PDF</button>
+      <button class="btn danger" id="clearAll">清空本机数据</button>
+    </div>
+  </div>
+</section>
+
+<!-- ③ 退租材料包 -->
+<section class="panel" id="panel-moveout">
+  <div class="card">
+    <h2>退租前做什么</h2>
+    <p class="hint">按顺序推进，每步留记录：聊天、照片、转账凭证都别删。</p>
+    <div class="progress"><i id="moveBar"></i></div>
+    <div class="ptext" id="moveText"></div>
+    <div id="moveList"></div>
+  </div>
+  <div class="card">
+    <h2>证据清单（凑齐再谈押金）</h2>
+    <div id="evidenceList"></div>
+  </div>
+  <div class="card">
+    <h2>押金退还追问话术</h2>
+    <p class="hint">礼貌、具体、留痕。一次问清三件事：验房结论、扣款明细、退还日期。</p>
+    <div id="scriptList"></div>
+  </div>
+  <div class="notice">如果协商不成：先把合同、交接单、照片、聊天和转账记录整理成一个文件夹，再考虑向当地住建/市场监管部门咨询或寻求专业帮助。本工具不判断谁对谁错，也不承诺结果。</div>
+</section>
+
+<footer>租房押金避坑 · 原型 v0.1<br>清单与留证提示，非法律意见 · 数据只存本机浏览器</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var LS_KEY = "rental-proto-v1";
+
+/* ---------- 文案数据（签约/退租清单经 Hollow gpt-6.1-sol 生成后人工校订） ---------- */
+var CHECK_ITEMS = [
+  ["押金金额与收款方","确认金额、收款对象和凭证，避免付款信息不清。","请问押金具体是多少、收给谁？能否提供收款账户，付款后给收据或在合同里写明？"],
+  ["押金退还条件与时限","提前明确验房标准、扣款范围和退款时间，退租时才有依据。","请问退押金以哪些条件为准？验房确认后多久退还，能写进合同吗？"],
+  ["维修责任","区分日常小修与设备故障，减少后续扯皮。","房屋和家电出现故障时，分别由谁负责维修、谁承担费用？自然老化损坏怎么算？"],
+  ["提前解约","了解提前退租的通知期、费用和交接安排。","如果需要提前解约，需提前多久告知？费用和交接怎么约定？"],
+  ["转租 / 换租","确认转租或换人居住的安排，避免后续沟通不一致。","如果确需转租或更换居住人，需要提前申请吗？要办哪些手续？"],
+  ["涨租","提前了解租期内租金是否调整及通知方式。","请问租期内租金会调整吗？续租时若调整，会提前多久通知？"],
+  ["水电燃气物业结算","明确计费标准、缴费方式和退租结算依据。","水电燃气和物业费分别按什么标准收取？入住和退租时表读数怎么确认、怎么结算？"],
+  ["家具家电清单","核对物品数量和状态，便于入住及退租时比对。","可以一起确认家具家电清单和现有损耗，拍照作为合同附件吗？"],
+  ["钥匙与门禁","明确钥匙、门卡数量及遗失补办安排。","请问交付哪些钥匙和门禁卡？遗失或补办的费用如何计算？"],
+  ["合同与证件核对","确保合同信息、出租方身份和房屋信息相互对应；证件只核对不留存，确需拍照先征得同意并遮挡号码。","签约前可以核对您的身份信息、房屋相关材料和合同完整内容吗？中介费由谁承担、多少？"]
+];
+var PHOTO_ITEMS = [
+  ["全屋视频","从大门开始每个房间慢慢走一圈，边拍边报日期和房间名，原文件别剪辑。"],
+  ["墙面与地板","每个房间四面墙和地面各拍一张，污渍、裂纹、钉孔凑近拍特写。"],
+  ["家具家电","逐件拍外观，电器通电试运行并拍下状态，贵重件拍铭牌型号。"],
+  ["水电燃气表","表读数拍到数字清晰可读，顺手把读数填进上面的交接单。"],
+  ["门窗与锁具","门窗开合、锁具、纱窗、水龙头、马桶冲水都试一遍再拍。"],
+  ["已有损坏特写","任何破损、发霉、漏水痕迹单独拍特写，备注位置，和交接单备注对上。"]
+];
+var MOVE_ITEMS = [
+  ["提前通知","按合同约定提前告知房东或中介退租日期，文字通知并保留记录。"],
+  ["预约验房","与房东或中介确认验房时间并保留预约记录，尽量当面共同验房。"],
+  ["清洁复原","退租前完成房屋清洁并拍照留存现状，恢复到入住交接单的样子。"],
+  ["表读数结算","记录水电燃气等表读数并核对相关费用，拍照发给对方确认。"],
+  ["钥匙归还","按约定方式归还钥匙并保留交接凭证，数量和入住时对上。"],
+  ["押金退还时限","验房后当场问清押金预计何时退还、退到哪个账户，文字确认。"],
+  ["扣款明细索要","如有扣款，请索取项目、金额及依据的明细，逐项对照片核对。"],
+  ["记录留存","保留聊天记录、验房资料、照片和转账凭证，至少留到押金到账后。"]
+];
+var EVIDENCE_ITEMS = [
+  ["租赁合同","含押金、退还条件、解约条款的完整版本，附件也算。"],
+  ["入住交接单","本工具生成的交接单 + 对方确认记录（签字或群里回复）。"],
+  ["入住照片/视频","原始文件，带拍摄时间，别只留压缩过的转发图。"],
+  ["付款凭证","押金和租金的转账记录、收据，备注用途的那种最好。"],
+  ["退租沟通记录","提前通知、预约验房、验房结论的聊天记录截图+原对话。"],
+  ["退租现状照片","清洁后、交钥匙前的全屋照片和表读数照片。"]
+];
+var SCRIPTS = [
+  ["验房后确认","您好，今天验房已完成。麻烦确认一下：房屋现状是否无异议？押金预计哪天退还、退到哪个账户？谢谢。"],
+  ["索要扣款明细","您好，关于押金扣款，麻烦发一下明细：每一项扣什么、扣多少、依据合同哪条或哪张照片。我对着入住交接单核对一下，没问题的部分我确认。"],
+  ["逾期未退跟进","您好，押金约定（__月__日）退还，目前还没收到。麻烦确认一下办理进度和新的退还日期，谢谢。"]
+];
+var ROOM_PARTS = ["墙面","地板","家具","电器"];
+var DEFAULT_ROOMS = ["客厅","卧室","厨房","卫生间","阳台/玄关"];
+
+/* ---------- 状态 ---------- */
+function defaultState(){
+  return {check:{}, photo:{}, move:{}, evidence:{}, fields:{},
+    rooms: DEFAULT_ROOMS.map(function(n){return {name:n, parts:{}};})};
+}
+var state = defaultState();
+try{
+  var raw = localStorage.getItem(LS_KEY);
+  if(raw){ var p = JSON.parse(raw);
+    if(p && typeof p==="object" && !Array.isArray(p)){
+      var d0 = defaultState();
+      ["check","photo","move","evidence","fields"].forEach(function(k){
+        if(p[k] && typeof p[k]==="object" && !Array.isArray(p[k])) d0[k]=p[k];
+      });
+      if(Array.isArray(p.rooms)) d0.rooms = p.rooms.filter(function(r){return r&&typeof r==="object";})
+        .map(function(r){ return {name:typeof r.name==="string"?r.name:"房间",
+          parts:(r.parts&&typeof r.parts==="object"&&!Array.isArray(r.parts))?r.parts:{}}; });
+      state = d0;
+    }
+  }
+}catch(e){}
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+
+/* ---------- 工具 ---------- */
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+var toastTimer=null;
+function toast(msg){
+  var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},2200);
+}
+function copyText(text){
+  function fallback(){
+    var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    var ok=false; try{ ok=document.execCommand("copy"); }catch(e){}
+    toast(ok?"已复制，去粘贴发送吧":"复制失败，请长按文本手动复制");
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast("已复制，去粘贴发送吧");},fallback);
+  } else fallback();
+}
+
+/* ---------- 清单渲染 ---------- */
+function renderChecklist(elId, items, storeKey, withScript){
+  var el=document.getElementById(elId); el.innerHTML="";
+  items.forEach(function(it,i){
+    var done=!!state[storeKey][i];
+    var div=document.createElement("div"); div.className="item"+(done?" done":"");
+    var html='<input type="checkbox" '+(done?"checked":"")+' aria-label="完成"><div style="flex:1;min-width:0">'
+      +'<div class="t">'+esc(it[0])+'</div><div class="why">'+esc(it[1])+'</div>';
+    if(withScript && it[2]) html+='<div class="script">💬 '+esc(it[2])+'<br><button type="button">复制话术</button></div>';
+    html+='</div>';
+    div.innerHTML=html;
+    div.querySelector("input").addEventListener("change",function(ev){
+      state[storeKey][i]=ev.target.checked; save();
+      div.classList.toggle("done",ev.target.checked); updateProgress();
+    });
+    var btn=div.querySelector(".script button");
+    if(btn) btn.addEventListener("click",function(){ copyText(it[2]); });
+    el.appendChild(div);
+  });
+}
+function renderScripts(){
+  var el=document.getElementById("scriptList"); el.innerHTML="";
+  SCRIPTS.forEach(function(s){
+    var div=document.createElement("div"); div.className="item";
+    div.innerHTML='<div style="flex:1;min-width:0"><div class="t">'+esc(s[0])+'</div>'
+      +'<div class="script">💬 '+esc(s[1])+'<br><button type="button">复制话术</button></div></div>';
+    div.querySelector("button").addEventListener("click",function(){ copyText(s[1]); });
+    el.appendChild(div);
+  });
+}
+function progress(barId,textId,items,storeKey,label){
+  var done=items.filter(function(_,i){return state[storeKey][i];}).length;
+  document.getElementById(barId).style.width=(items.length?done/items.length*100:0)+"%";
+  document.getElementById(textId).textContent=label+" "+done+" / "+items.length
+    +(done===items.length?" · 全部完成 ✓":"");
+}
+function updateProgress(){
+  progress("checkBar","checkText",CHECK_ITEMS,"check","已问清");
+  progress("photoBar","photoText",PHOTO_ITEMS,"photo","已拍");
+  progress("moveBar","moveText",MOVE_ITEMS,"move","已完成");
+}
+
+/* ---------- 表单 ---------- */
+var FIELD_IDS=["landlord","tenant","address","date","term","deposit","rent","water","elec","gas","payment","keys","notes"];
+function bindFields(autoDate){
+  FIELD_IDS.forEach(function(id){
+    var el=document.getElementById("f_"+id);
+    if(state.fields[id]) el.value=state.fields[id];
+    if(el.dataset.bound) return; el.dataset.bound="1";
+    el.addEventListener("input",function(){
+      state.fields[id]=el.value; save(); renderSheet();
+    });
+  });
+  if(autoDate!==false && !state.fields.date){
+    var d=new Date(), iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    document.getElementById("f_date").value=iso; state.fields.date=iso;
+  }
+}
+
+/* ---------- 房间 ---------- */
+function renderRooms(){
+  var wrap=document.getElementById("rooms"); wrap.innerHTML="";
+  state.rooms.forEach(function(room,ri){
+    var div=document.createElement("div"); div.className="room";
+    var head=document.createElement("div"); head.className="roomhead";
+    head.innerHTML='<input value="'+esc(room.name)+'" aria-label="房间名"><button type="button">删除</button>';
+    head.querySelector("input").addEventListener("input",function(ev){
+      room.name=ev.target.value; save(); renderSheet();
+    });
+    head.querySelector("button").addEventListener("click",function(){
+      state.rooms.splice(ri,1); save(); renderRooms(); renderSheet();
+    });
+    div.appendChild(head);
+    ROOM_PARTS.forEach(function(part){
+      var cur=room.parts[part]||{};
+      var row=document.createElement("div"); row.className="rrow";
+      row.innerHTML='<span class="rn">'+esc(part)+'</span>'
+        +'<span class="seg"><button type="button" data-v="good">好</button><button type="button" data-v="bad">有损</button></span>'
+        +'<input class="note" placeholder="备注（有损写位置样子）" value="'+esc(cur.note||"")+'">';
+      var btns=row.querySelectorAll(".seg button");
+      function paint(){
+        btns.forEach(function(b){
+          b.className = (cur.status===b.dataset.v) ? ("sel-"+b.dataset.v) : "";
+        });
+      }
+      paint();
+      btns.forEach(function(b){
+        b.addEventListener("click",function(){
+          cur.status = (cur.status===b.dataset.v) ? "" : b.dataset.v;
+          room.parts[part]=cur; save(); paint(); renderSheet();
+        });
+      });
+      row.querySelector(".note").addEventListener("input",function(ev){
+        cur.note=ev.target.value; room.parts[part]=cur; save(); renderSheet();
+      });
+      div.appendChild(row);
+    });
+    wrap.appendChild(div);
+  });
+}
+
+/* ---------- 交接单 + 分享文本 ---------- */
+function v(id){ return (state.fields[id]||"").trim(); }
+function statusText(s){ return s==="good"?"好":(s==="bad"?"有损":"未查"); }
+function renderSheet(){
+  var rows=[
+    ["房东/出租方",v("landlord")],["租客",v("tenant")],["房屋地址",v("address")],
+    ["交接日期",v("date")],["租期",v("term")],
+    ["押金",v("deposit")?v("deposit")+" 元":""],["月租金",v("rent")?v("rent")+" 元":""],
+    ["水表读数",v("water")],["电表读数",v("elec")],["燃气表读数",v("gas")],
+    ["押金付款凭证",v("payment")],["钥匙/门卡",v("keys")],["其他约定",v("notes")]
+  ];
+  var html="<h2>房屋入住交接单</h2><div class='psub'>双方共同确认以下现状，作为退租验房比对依据 · 本单为留证记录，非法律文件</div><table>";
+  rows.forEach(function(r){ html+="<tr><th>"+esc(r[0])+"</th><td>"+(esc(r[1])||"—")+"</td></tr>"; });
+  html+="</table><table><tr><th>房间</th><th>项目</th><th>状态</th><th>备注</th></tr>";
+  state.rooms.forEach(function(room){
+    ROOM_PARTS.forEach(function(part,pi){
+      var cur=room.parts[part]||{};
+      html+="<tr>"+(pi===0?"<td rowspan='"+ROOM_PARTS.length+"'><strong>"+esc(room.name||"房间")+"</strong></td>":"")
+        +"<td>"+esc(part)+"</td><td>"+(cur.status==="bad"?"<span class='bad-mark'>有损</span>":statusText(cur.status))+"</td>"
+        +"<td>"+esc(cur.note||"")+"</td></tr>";
+    });
+  });
+  var photoDone=PHOTO_ITEMS.filter(function(_,i){return state.photo[i];}).length;
+  html+="</table><p style='font-size:12px;color:#66706a'>拍照留证清单（全屋视频、墙面地板、家具家电、水电燃气表、门窗锁具、已有损坏特写）：已勾选完成 "
+    +photoDone+" / "+PHOTO_ITEMS.length+" 项"+(photoDone===PHOTO_ITEMS.length?"，原文件双方各存一份。":"，未拍完的请补拍后双方各存一份。")+"</p>"
+    +"<div class='sig'><div>房东/出租方签字：</div><div>租客签字：</div></div>";
+  document.getElementById("printSheet").innerHTML=html;
+
+  var lines=["【入住交接确认】请核对后回复「确认无误」"];
+  rows.forEach(function(r){ if(r[1]) lines.push(r[0]+"："+r[1]); });
+  lines.push("— 物品状态 —");
+  state.rooms.forEach(function(room){
+    var parts=ROOM_PARTS.map(function(part){
+      var cur=room.parts[part]||{};
+      return part+statusText(cur.status)+(cur.note?"（"+cur.note+"）":"");
+    });
+    lines.push((room.name||"房间")+"："+parts.join("；"));
+  });
+  if(!state.rooms.length) lines.push("（尚未添加房间物品状态）");
+  var pd=PHOTO_ITEMS.filter(function(_,i){return state.photo[i];}).length;
+  lines.push(pd===PHOTO_ITEMS.length
+    ? "照片/视频已按清单拍摄存档，双方各留一份。退租时按此单比对。"
+    : "拍照留证清单已完成 "+pd+" / "+PHOTO_ITEMS.length+" 项，未拍完的补拍后双方各留一份。退租时按此单比对。");
+  document.getElementById("shareText").value=lines.join("\n");
+}
+
+/* ---------- 页签 ---------- */
+function showTab(name){
+  document.querySelectorAll("nav.tabs button").forEach(function(b){
+    b.classList.toggle("on",b.dataset.tab===name);
+  });
+  document.querySelectorAll("section.panel").forEach(function(s){
+    s.classList.toggle("on",s.id==="panel-"+name);
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("nav.tabs button").forEach(function(b){
+  b.addEventListener("click",function(){ showTab(b.dataset.tab); });
+});
+document.querySelectorAll("[data-goto]").forEach(function(b){
+  b.addEventListener("click",function(){ showTab(b.dataset.goto); });
+});
+
+/* ---------- 动作 ---------- */
+document.getElementById("addRoom").addEventListener("click",function(){
+  state.rooms.push({name:"房间"+(state.rooms.length+1),parts:{}});
+  save(); renderRooms(); renderSheet();
+});
+document.getElementById("copyShare").addEventListener("click",function(){
+  copyText(document.getElementById("shareText").value);
+});
+document.getElementById("printBtn").addEventListener("click",function(){ window.print(); });
+document.getElementById("clearAll").addEventListener("click",function(){
+  if(!confirm("确定清空本机保存的全部内容？此操作不可恢复。")) return;
+  state=defaultState();
+  FIELD_IDS.forEach(function(id){ document.getElementById("f_"+id).value=""; });
+  init(false); save(); toast("已清空");
+});
+
+/* ---------- 初始化 ---------- */
+function init(autoDate){
+  renderChecklist("checkList",CHECK_ITEMS,"check",true);
+  renderChecklist("photoList",PHOTO_ITEMS,"photo",false);
+  renderChecklist("moveList",MOVE_ITEMS,"move",false);
+  renderChecklist("evidenceList",EVIDENCE_ITEMS,"evidence",false);
+  renderScripts();
+  bindFields(autoDate);
+  renderRooms();
+  renderSheet();
+  updateProgress();
+}
+init();
+</script>
+</body>
+</html>
