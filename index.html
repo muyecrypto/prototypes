@@ -3,15 +3,498 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>一周大项目原型</title>
-<style>body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;max-width:640px;margin:40px auto;padding:0 20px;line-height:1.8}li{margin:12px 0}a{font-size:18px}</style>
+<title>配料表说人话 · 原型1</title>
+<style>
+:root{
+  --paper:#f6f0e1; --paper2:#fffdf4; --ink:#17211b;
+  --green:#0e4d2e; --green-soft:rgba(14,77,46,.16);
+  --orange:#e4572e; --orange-dark:#c23c14; --muted:#556257;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);line-height:1.55;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-variant-numeric:tabular-nums;background-color:var(--paper);
+  background-image:linear-gradient(rgba(14,77,46,.055) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(14,77,46,.055) 1px,transparent 1px);
+  background-size:28px 28px}
+::selection{background:var(--orange);color:#fff}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 56px}
+
+/* ---- 标签头 ---- */
+.label-top{display:flex;justify-content:space-between;gap:12px;
+  font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.16em;
+  color:var(--green);border-top:6px solid var(--ink);border-bottom:2px solid var(--ink);
+  padding:8px 0 7px;white-space:nowrap}
+.label-top span:last-child{color:var(--orange-dark)}
+h1{font-size:clamp(42px,11.5vw,68px);line-height:1.04;font-weight:900;
+  letter-spacing:.01em;margin:20px 0 8px;text-shadow:3px 3px 0 rgba(228,87,46,.25)}
+h1::after{content:"";display:block;height:11px;margin-top:16px;
+  background:linear-gradient(90deg,var(--green) 0 72%,var(--orange) 72% 100%)}
+.sub{color:#3d4a40;font-size:15px;margin:0;padding-bottom:2px}
+.barcode{position:relative;height:66px;margin:16px 0 2px;
+  background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,
+    var(--ink) 4px 7px,transparent 7px 9px,var(--ink) 9px 10px,transparent 10px 14px,
+    var(--ink) 14px 18px,transparent 18px 20px,var(--ink) 20px 21px,transparent 21px 25px);
+  background-size:100% 42px;background-repeat:no-repeat}
+.barcode::after{content:"6 9 0 2 7 6 0 — 2 0 2 4";position:absolute;left:0;right:0;bottom:0;
+  text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.38em;color:var(--ink)}
+
+/* ---- 说明 / 输入 ---- */
+.notice{background:#fff8ec;border:2px solid var(--ink);border-left:11px solid var(--orange);
+  border-radius:2px;padding:12px 14px;font-size:13.5px;color:#33413a;
+  margin:18px 0 4px;box-shadow:4px 4px 0 var(--green-soft)}
+.notice b{color:var(--orange-dark)}
+.field-label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:24px 0 9px}
+.field-label span:first-child{font-size:15px;font-weight:900;letter-spacing:.22em}
+.field-label span:first-child::before{content:"";display:inline-block;width:10px;height:10px;
+  background:var(--orange);border:2px solid var(--ink);margin-right:9px}
+.field-label span:last-child{font-family:var(--mono);font-size:10.5px;font-weight:700;
+  letter-spacing:.18em;color:var(--green)}
+textarea{width:100%;min-height:128px;font-size:16px;line-height:1.7;padding:11px 13px;
+  color:var(--ink);border:3px solid var(--ink);border-radius:2px;resize:vertical;
+  background-color:var(--paper2);
+  background-image:repeating-linear-gradient(transparent 0 26px,rgba(14,77,46,.10) 26px 27px);
+  box-shadow:6px 6px 0 var(--green);font-family:inherit}
+textarea::placeholder{color:#8a927f}
+textarea:focus{outline:none;border-color:var(--green);box-shadow:6px 6px 0 var(--orange)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+button{min-height:50px;font-size:15px;font-weight:800;letter-spacing:.04em;
+  padding:10px 18px;border:3px solid var(--ink);border-radius:2px;cursor:pointer;
+  background:var(--green);color:var(--paper2);box-shadow:4px 4px 0 var(--ink);
+  font-family:inherit;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
+#go{background:var(--orange);color:#fff}
+button.ghost{background:var(--paper2);color:var(--ink)}
+#copy{background:var(--green);color:var(--paper2)}
+button:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+button.ghost:hover{background:#ffe9d9}
+#copy:hover{background:var(--green)}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+
+/* ---- 结果：检测报告条 ---- */
+.summary{margin:28px 0 16px;background:var(--green);color:var(--paper);
+  border:3px solid var(--ink);border-radius:2px;padding:12px 15px 13px;
+  font-size:14px;box-shadow:5px 5px 0 var(--orange)}
+.summary::before{content:"检测报告 / RESULT";display:block;font-family:var(--mono);
+  font-size:10px;font-weight:700;letter-spacing:.24em;color:rgba(246,240,225,.72);margin-bottom:5px}
+.summary b{font-family:var(--mono);font-size:23px;line-height:1;color:#ffd9c7;padding:0 2px}
+
+/* ---- 成分卡：营养标签表 ---- */
+.card{background:var(--paper2);border:3px solid var(--ink);border-radius:2px;
+  padding:16px 16px 10px;margin:16px 0;box-shadow:7px 7px 0 var(--green-soft);
+  overflow-wrap:anywhere}
+.card h2{display:inline;font-size:26px;line-height:1.2;font-weight:900;letter-spacing:.02em;margin:0}
+.tag{display:inline-block;vertical-align:4px;margin-left:10px;padding:2px 9px;
+  background:var(--green);color:var(--paper2);border:2px solid var(--ink);border-radius:0;
+  font-size:12px;font-weight:800;letter-spacing:.14em}
+.ins{display:inline-block;vertical-align:4px;margin-left:9px;padding-left:9px;
+  border-left:3px solid var(--orange);font-family:var(--mono);font-size:13px;
+  font-weight:700;letter-spacing:.06em;color:var(--orange-dark)}
+.card p{margin:0;padding:11px 0;font-size:14.5px;line-height:1.68}
+.card p:first-of-type{border-top:12px solid var(--ink);margin-top:14px;padding-top:12px}
+.card p + p{border-top:1px solid rgba(23,33,27,.38)}
+.card p:last-of-type{border-top:5px solid var(--ink)}
+.card p b{display:block;font-size:11px;font-weight:800;letter-spacing:.22em;
+  color:var(--green);margin-bottom:3px}
+.card::after{content:"";display:block;height:19px;margin:2px 0 6px;opacity:.85;
+  border-top:1px solid rgba(23,33,27,.38);padding-top:0;
+  background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,
+    var(--ink) 4px 7px,transparent 7px 9px,var(--ink) 9px 10px,transparent 10px 14px,
+    var(--ink) 14px 18px,transparent 18px 20px,var(--ink) 20px 21px,transparent 21px 25px);
+  background-size:100% 14px;background-position:bottom;background-repeat:no-repeat}
+/* 证据分级做成印章：只用墨色深浅/纹理区分，不做红绿灯 */
+.grade{display:inline-block;vertical-align:1px;margin-right:9px;padding:1px 8px;
+  border:2px solid var(--ink);border-radius:0;background:var(--paper2);color:var(--ink);
+  font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.08em;
+  transform:rotate(-1.5deg)}
+.gA{background:var(--ink);color:var(--paper2)}
+.gB{background:repeating-linear-gradient(45deg,var(--paper2) 0 4px,#e7dec6 4px 6px)}
+.gC{border-style:dashed;background:transparent}
+
+/* ---- 未识别 ---- */
+.unknown{background:rgba(255,253,244,.72);border:3px dashed var(--ink);border-radius:2px;
+  padding:15px 16px 17px;margin:16px 0;font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+.unknown b{font-size:17px;font-weight:900;letter-spacing:.06em}
+.unknown span{display:inline-block;overflow-wrap:anywhere;background:var(--paper2);
+  border:2px solid var(--ink);border-radius:0;padding:2px 10px;margin:7px 7px 0 0;
+  font-size:14px;font-weight:600;box-shadow:2px 2px 0 var(--green-soft)}
+
+/* ---- 页脚 / 提示 ---- */
+.foot{font-size:12.5px;color:#46524a;line-height:1.75;margin-top:38px;
+  border-top:11px solid var(--ink);padding-top:14px}
+.foot b{font-family:var(--mono);color:var(--ink);background:var(--paper2);
+  border:1.5px solid var(--ink);padding:0 5px}
+#count{font-family:var(--mono);font-weight:800;color:var(--orange-dark)}
+.foot::after{content:"";display:block;height:36px;margin-top:20px;opacity:.8;
+  background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,
+    var(--ink) 4px 7px,transparent 7px 9px,var(--ink) 9px 10px,transparent 10px 14px,
+    var(--ink) 14px 18px,transparent 18px 20px,var(--ink) 20px 21px,transparent 21px 25px)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:10;
+  background:var(--ink);color:var(--paper2);padding:10px 20px;border:2px solid var(--ink);
+  border-radius:2px;box-shadow:4px 4px 0 var(--orange);font-size:14px;font-weight:700;display:none}
+
+
+/* ---- 拍照识别 ---- */
+.photo-row{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 4px}
+#photo{flex:1 1 100%;background:var(--orange);color:#fff;font-size:18px;min-height:58px}
+#album{flex:1 1 100%}
+.photo-note{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted);margin:8px 0 0}
+#ocrbox{display:none;margin:14px 0 4px;background:var(--paper2);border:3px solid var(--ink);
+  border-radius:2px;box-shadow:5px 5px 0 var(--green-soft);padding:13px 15px}
+#ocrbox.show{display:block}
+#ocrstatus{font-size:14px;font-weight:800;letter-spacing:.06em;margin:0 0 10px}
+.ocrbar{height:16px;border:2.5px solid var(--ink);background:var(--paper);overflow:hidden}
+#ocrfill{height:100%;width:0%;background:repeating-linear-gradient(45deg,var(--green) 0 10px,#14663d 10px 20px);
+  transition:width .25s ease}
+#ocrpct{font-family:var(--mono);font-size:12px;font-weight:800;color:var(--orange-dark);margin-top:7px}
+#preview{display:none;max-width:100%;max-height:220px;margin-top:12px;border:3px solid var(--ink);border-radius:2px}
+button:disabled{opacity:.55;cursor:wait;transform:none}
+
+/* ---- 移动端优先的按钮排布 ---- */
+@media (max-width:560px){
+  .label-top span:nth-child(2){display:none}
+  #go{flex:1 1 100%;font-size:17px;min-height:54px}
+  button.ghost{flex:1 1 42%;font-size:13.5px;line-height:1.4;padding:9px 8px}
+  #copy{flex:1 1 100%}
+  .card{box-shadow:5px 5px 0 var(--green-soft)}
+  .card h2{font-size:24px}
+}
+@media (min-width:640px){
+  .wrap{padding:30px 24px 64px}
+  .card{padding:20px 22px 12px}
+  .card h2{font-size:28px}
+  .notice{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
+@media print{
+  body{background:#fff}
+  textarea,.row,.photo-row,.photo-note,#ocrbox,#toast{display:none}
+  .card,.summary,.notice{box-shadow:none}
+}
+</style>
 </head>
 <body>
-<h1>一周大项目原型</h1>
-<ul>
-<li><a href="ingredients.html">配料表认字 · 拍一张，看清再买（ingredients.html）</a></li>
-<li><a href="rental.html">租房留证 · 入住当天拍好，退租少扯皮（rental.html）</a></li>
-<li><a href="oral-history.html">家族口述史小传 · 三个问题，留住原声（oral-history.html）</a></li>
-</ul>
+<div class="wrap">
+<div class="label-top" aria-hidden="true"><span>FOOD ADDITIVE INDEX</span><span>GB 2760—2024</span><span>LAB / 01</span></div>
+<h1>配料表说人话</h1>
+<p class="sub">拍一张配料表，或粘贴文字，看看里面的添加剂是干嘛的、国标怎么管、争议证据到哪一步。</p>
+<div class="barcode" aria-hidden="true"></div>
+<div class="notice">
+<b>先说清：</b>拍照和粘贴都在你的浏览器本地识别，照片和文字<b>不上传</b>；首次拍照需联网下载识别引擎和中文模型（只下载程序，不发送照片）。
+内容只引 GB 2760-2024《食品安全国家标准 食品添加剂使用标准》口径做举例解读，
+<b>不做有害 / 无害的健康定论，不做红绿灯评级</b>，也不是健康建议。
+证据分级只表示「研究结论有多确定」，不表示安全程度排名。具体限量以标准原文和产品包装为准。
+</div>
+
+<div class="photo-row">
+<button id="photo" type="button">拍照识别配料表</button>
+<button id="album" type="button" class="ghost">从相册选图</button>
+</div>
+<p class="photo-note">对准配料表那一面拍，字越大越准 · 本地识别，照片不上传</p>
+<input id="cam" type="file" accept="image/*" capture="environment" hidden>
+<input id="pick" type="file" accept="image/*" hidden>
+<div id="ocrbox" aria-live="polite">
+<p id="ocrstatus">准备识别…</p>
+<div class="ocrbar"><div id="ocrfill"></div></div>
+<div id="ocrpct"></div>
+<img id="preview" alt="所选配料表照片预览">
+</div>
+<label class="field-label" for="input"><span>配料表原文</span><span>INGREDIENTS</span></label>
+<textarea id="input" placeholder="拍照识别的结果会出现在这里，也可以把配料表粘贴到这里，例如：水、白砂糖、柠檬酸、山梨酸钾、柠檬黄、食用香精"></textarea>
+<div class="row">
+<button id="go">解读配料表</button>
+<button class="ghost" id="sample1">填入样例：碳酸饮料（样例）</button>
+<button class="ghost" id="sample2">填入样例：火腿肠（样例）</button>
+<button class="ghost" id="copy" style="display:none">复制分享文本</button>
+</div>
+<div id="out"></div>
+<div class="foot">
+证据分级说明：<b>A</b> = 监管评估 / 研究共识较明确；<b>B</b> = 有研究信号但结论不一致或需结合暴露量看；
+<b>C</b> = 人体证据不足、多为动物 / 体外研究或个案。分级说的是证据确定性，不是「能不能吃」的判决。
+数据集为原型版，收录常见添加剂 <span id="count"></span> 种，未收录的成分会列在「未识别」里（普通食材如面粉、白砂糖也会出现在那里）。
+</div>
+</div>
+<div id="toast">已复制</div>
+<script>
+"use strict";
+/* 数据集：[名称, 别名[], INS号, 类别, 干嘛的, GB2760-2024允许类别举例, 最大使用量举例, 证据分级, 证据/争议说明]
+   最大量只写确知的并标注类别；不确定的统一写「按GB 2760-2024对应食品类别限量」。 */
+var GENERIC = "按GB 2760-2024对应食品类别限量";
+var GMP = "适用食品类别内按生产需要适量使用";
+var DATA = [
+["山梨酸钾",[],"INS 202","防腐剂","抑制霉菌和酵母，让食品不易变质","风味饮料、果酱、糕点等",GENERIC,"A","JECFA 每日允许摄入量（ADI）25 mg/kg体重（以山梨酸计），监管评估结论较一致；个体反应证据有限。"],
+["苯甲酸钠",[],"INS 211","防腐剂","抑制微生物，延长保质期","碳酸饮料、果蔬汁、酱油、醋等","碳酸饮料 0.2 g/kg、酱油 1.0 g/kg（举例）","B","ADI 5 mg/kg体重。部分研究报告个体反应信号，因果与人群一致性不足；与维生素C共存生成苯的讨论多限于特定饮料条件。"],
+["脱氢乙酸钠",[],"INS 266","防腐剂","抑制霉菌和酵母","腌渍蔬菜等（2024版已收紧使用范围）",GENERIC,"C","人体长期暴露与特定健康结局资料有限。GB 2760-2024 已收紧：不再允许用于面包、糕点等，看旧包装时注意生产日期对应的标准版本。"],
+["丙酸钙",[],"INS 282","防腐剂","抑制霉菌，防面包发霉","面包、糕点等","2.5 g/kg（面包、糕点，以丙酸计）","B","有研究观察到儿童行为信号，结果不一致，因果未定。"],
+["亚硝酸钠",[],"INS 250","护色剂 / 防腐剂","让肉制品保持粉红色，并抑制肉毒梭菌等微生物","腌腊肉、酱卤肉、肉灌肠等肉制品","0.15 g/kg（肉制品，以亚硝酸钠计；残留量另有限量）","A","护色抑菌作用明确；可与胺类形成亚硝胺。IARC 将加工肉列为1类、摄入硝酸盐/亚硝酸盐在致亚硝化条件下列2A类，需结合总暴露解读。"],
+["双乙酸钠",[],"INS 262","防腐剂 / 酸度调节剂","防腐并调节酸度","粮食制品、肉制品、调味品等",GENERIC,"A","用途与标准依据较明确；长期人群资料有限。"],
+["阿斯巴甜",[],"INS 951","甜味剂","高倍甜味剂，甜度约为蔗糖200倍","碳酸饮料等饮料类","0.6 g/kg（碳酸饮料，举例）","B","2023年 IARC 列2B类（可能致癌，证据有限），JECFA 同年维持 ADI 40 mg/kg体重，两者侧重不同（危害识别 vs 风险评估）。含苯丙氨酸，苯丙酮尿症患者需避免，包装须标注。"],
+["安赛蜜",["乙酰磺胺酸钾"],"INS 950","甜味剂","高倍甜味剂，常与其他甜味剂复配","碳酸饮料等饮料类","0.3 g/kg（碳酸饮料，举例）","A","ADI 15 mg/kg体重。风险评估需结合实际摄入量，不能仅凭配料表检出判断。"],
+["三氯蔗糖",["蔗糖素"],"INS 955","甜味剂","高倍甜味剂，甜度约为蔗糖600倍","碳酸饮料等饮料类","0.25 g/kg（碳酸饮料，举例）","B","ADI 15 mg/kg体重。人体代谢及肠道菌群研究结果不一致，长期影响仍需更多研究。"],
+["环己基氨基磺酸钠",["甜蜜素"],"INS 952","甜味剂","高倍甜味剂，提供甜味","碳酸饮料等饮料类",GENERIC,"A","ADI 11 mg/kg体重（以环己基氨基磺酸计）。美国未批准、中国与欧盟允许，不同地区准用规定不同，不等同于毒理结论相反。"],
+["糖精钠",["糖精"],"INS 954","甜味剂","高倍甜味剂，提供甜味","碳酸饮料等饮料类","0.15 g/kg（碳酸饮料，举例）","A","ADI 5 mg/kg体重。早期大鼠膀胱肿瘤涉及物种特异机制，不宜直接外推至人。"],
+["赤藓糖醇",[],"INS 968","甜味剂","糖醇类甜味剂，兼具填充作用","饮料、糕点等",GMP,"B","心血管观察研究提示关联但未确立因果；较大摄入量可引起腹泻。"],
+["木糖醇",[],"INS 967","甜味剂","糖醇类甜味剂，兼有保湿作用","糖果、糕点等",GMP,"A","较大量摄入可引起腹胀、腹泻，个体耐受量不同。"],
+["山梨糖醇",[],"INS 420","甜味剂 / 保湿剂","提供甜味并保持食品湿润","糕点、糖果等",GMP,"A","较大量摄入可引起腹泻，个体耐受量不同。"],
+["麦芽糖醇",[],"INS 965","甜味剂","糖醇类甜味剂","糖果、糕点等",GMP,"A","较大量摄入可引起腹胀、腹泻，个体耐受量不同。"],
+["甜菊糖苷",["甜菊糖"],"INS 960","甜味剂","植物来源高倍甜味剂","糖果、风味饮料等",GENERIC,"A","ADI 4 mg/kg体重（以甜菊醇当量计），摄入量需按当量换算。"],
+["柠檬黄",[],"INS 102","着色剂","赋予食品黄色","糖果、风味饮料等","0.1 g/kg（碳酸饮料，举例）","B","部分研究关注儿童活动与注意力，多为混合色素研究，难单独归因；欧盟要求含此类色素的食品标注可能影响儿童活动与注意力。"],
+["日落黄",[],"INS 110","着色剂","赋予食品橙黄色","糖果、风味饮料等","0.1 g/kg（碳酸饮料，举例）","B","儿童行为相关研究结果不一致，混合暴露难以明确单一成分作用；欧盟有相应标注要求。"],
+["胭脂红",[],"INS 124","着色剂","赋予食品红色","糖果、风味饮料等",GENERIC,"C","部分争议来自动物或体外研究，不能直接外推日常摄入影响。"],
+["诱惑红",[],"INS 129","着色剂","赋予食品红色","糖果、风味饮料等",GENERIC,"C","肠道影响等研究多来自动物实验，人体因果证据不足。"],
+["亮蓝",[],"INS 133","着色剂","赋予食品蓝色","饮料、糖果等",GENERIC,"B","儿童行为研究多涉及混合色素，难以单独归因于亮蓝。"],
+["二氧化钛",[],"INS 171","着色剂","增白、遮光，让颜色更均匀","糖果等部分类别",GENERIC,"B","EFSA 2021年认为不能排除遗传毒性，欧盟自2022年起禁用作食品添加剂；中国 GB 2760-2024 仍允许在部分类别限量使用，两地口径不同。"],
+["焦糖色",["焦糖色素"],"INS 150","着色剂","赋予食品棕褐色","酱油、饮料等（须区分工艺类型）",GENERIC,"B","部分工艺（氨法）涉及4-甲基咪唑争议，不宜将不同类型焦糖色混为一谈。"],
+["β-胡萝卜素",["β胡萝卜素"],"INS 160a","着色剂","赋予食品黄至橙色","饮料、冷冻饮品等",GENERIC,"A","高剂量补充剂增加吸烟者肺癌风险的证据明确，但不能直接外推至食品着色用量。"],
+["叶绿素铜钠盐",[],"INS 141","着色剂","赋予食品绿色","糖果、冷冻饮品等",GENERIC,"C","直接针对长期膳食暴露的人群研究有限，不能仅凭名称判断健康影响。"],
+["卡拉胶",[],"INS 407","增稠剂","增稠、凝胶、稳定食品体系","果冻、冷冻饮品等",GMP,"B","食品级卡拉胶与降解型（多聚卡拉胶）不同；肠道影响研究结论不一致。"],
+["黄原胶",[],"INS 415","增稠剂","增稠、稳定、悬浮颗粒","饮料、乳制品、焙烤食品等",GMP,"A","微生物发酵多糖，用途与法规边界明确；大剂量可致胃肠不适。"],
+["瓜尔胶",[],"INS 412","增稠剂","增稠、保水、稳定","饮料、冷冻饮品、焙烤食品等",GMP,"A","植物种子来源多糖，用途明确；大剂量可致腹胀。"],
+["羧甲基纤维素钠",["CMC"],"INS 466","增稠剂","增稠、稳定、保水","果冻、冰淇淋、饮料等",GENERIC,"A","纤维素衍生物，用途明确；具体限量随食品类别变化。"],
+["果胶",[],"INS 440","增稠剂","凝胶、增稠、稳定","果酱、果冻、乳制品等",GMP,"A","水果来源多糖，凝胶用途明确。"],
+["琼脂",["琼胶"],"INS 406","增稠剂","凝胶、增稠、稳定","果冻、糖果、冷冻饮品等",GMP,"A","海藻来源多糖，食品工业用途共识明确。"],
+["海藻酸钠",[],"INS 401","增稠剂","增稠、凝胶、稳定","果冻、饮料、调味品等",GMP,"A","海藻来源多糖，法规允许范围明确。"],
+["明胶",["食用明胶"],"—","增稠剂","凝胶、增稠、稳定泡沫","糖果、果冻、乳制品等",GMP,"A","多为动物皮骨来源，素食或宗教饮食者需留意来源标注；过敏个案少见。"],
+["柠檬酸",[],"INS 330","酸度调节剂","调节酸度、改善风味","果蔬汁类饮料、糖果等",GMP,"A","牙蚀风险与食品整体酸度及接触频率有关，不能仅凭名称判断。"],
+["柠檬酸钠",[],"INS 331","酸度调节剂","调节酸度、乳化盐","饮料、乳制品等",GMP,"A","柠檬酸的钠盐，用途明确；可贡献膳食钠。"],
+["碳酸氢钠",["小苏打"],"INS 500ii","膨松剂 / 酸度调节剂","受热产气让面食蓬松，调节酸度","饼干、糕点等",GMP,"A","可贡献膳食钠，实际摄入需结合添加量、食用量和整体饮食。"],
+["碳酸钠",["纯碱"],"INS 500i","酸度调节剂","调节酸度、改善面食质地","小麦粉制品、糕点等",GMP,"A","可贡献膳食钠；作用与影响取决于用量和加工条件。"],
+["碳酸钙",[],"INS 170","膨松剂 / 抗结剂","膨松、补钙载体、防止粉末结块","面粉、固体饮料等",GMP,"A","用途明确；钙的实际摄入取决于添加量。"],
+["磷酸",[],"INS 338","酸度调节剂","调节酸度、改善风味","可乐型碳酸饮料等","0.7 g/kg（碳酸饮料，举例）","A","慢性肾病患者通常需个体化管理磷摄入，不能仅凭配料排序估算。"],
+["苹果酸",[],"INS 296","酸度调节剂","调节酸度、改善风味","糖果、果蔬汁类饮料等",GMP,"A","标准区分不同构型的苹果酸，具体适用范围需按规范名称核对。"],
+["乳酸",[],"INS 270","酸度调节剂","调节酸度、改善风味","糖果、糕点等",GMP,"A","乳酸不等于乳糖或乳蛋白，名称本身不能作为含乳过敏原的依据。"],
+["特丁基对苯二酚",["TBHQ"],"INS 319","抗氧化剂","延缓油脂氧化酸败","食用油脂、油炸面制品等","0.2 g/kg（食用油脂等，举例）","B","ADI 0.7 mg/kg体重。抗氧化用途明确，相关健康研究信号不一致。"],
+["丁基羟基茴香醚",["BHA"],"INS 320","抗氧化剂","延缓油脂氧化","食用油脂、油炸食品等","0.2 g/kg（食用油脂等，举例）","B","IARC 列2B类；ADI 0.5 mg/kg体重。危害分类与按限量暴露的风险评估需分开看。"],
+["二丁基羟基甲苯",["BHT"],"INS 321","抗氧化剂","延缓油脂氧化","食用油脂、油炸食品等","0.2 g/kg（食用油脂等，举例）","B","ADI 约0.3 mg/kg体重。相关健康研究信号不一致。"],
+["抗坏血酸",["维生素C"],"INS 300","抗氧化剂","抗氧化、护色","饮料、果蔬制品等",GMP,"A","即维生素C，用途与按生产需要使用的规定明确。"],
+["维生素E",["生育酚"],"INS 307","抗氧化剂","延缓油脂氧化","食用油脂、乳制品等",GMP,"A","抗氧化用途明确；食品添加量与补充剂剂量不是一回事。"],
+["茶多酚",[],"—","抗氧化剂","抗氧化、延缓变色","食用油脂、肉制品等",GENERIC,"C","不同食品类别限量适用情况需逐项核对；人体证据多来自饮茶研究，不能直接等同添加剂暴露。"],
+["单双甘油脂肪酸酯",[],"INS 471","乳化剂","乳化、稳定油水体系","面包、糕点、冷冻饮品等",GMP,"C","该成分长期人体研究有限，不能外推其他乳化剂的研究结论。"],
+["大豆磷脂",[],"INS 322","乳化剂","乳化、改善分散性","巧克力、面包、糕点等",GMP,"A","大豆来源明确；过敏相关性需结合残留蛋白及个体情况判断，包装有过敏原标注要求。"],
+["蔗糖脂肪酸酯",[],"INS 473","乳化剂","乳化、改善质构","面包、糕点、冷冻饮品等",GENERIC,"C","长期人体研究有限，体外或动物结果不能直接等同人体风险。"],
+["硬脂酰乳酸钠",[],"INS 481","乳化剂","乳化、改善面团及组织","面包、糕点等",GENERIC,"C","长期人体研究有限，需结合使用量与膳食暴露评价。"],
+["谷氨酸钠",["味精"],"INS 621","增味剂","增鲜，即味精的主要成分","复合调味料、熟肉制品等",GMP,"B","个体不适研究结果不一致，高剂量空腹试验不宜外推日常随餐摄入。"],
+["5'-呈味核苷酸二钠",["呈味核苷酸二钠"],"INS 635","增味剂","增鲜，与谷氨酸盐协同提升鲜味","复合调味料、熟肉制品等",GMP,"A","与谷氨酸盐协同增鲜作用明确；健康评价仍需结合实际摄入量。"],
+["三聚磷酸钠",[],"INS 451","水分保持剂","保水、改善肉制品嫩度","肉制品等","磷酸盐合计 5.0 g/kg（以磷酸根计，肉制品举例）","B","磷摄入与肾功能受损人群的磷管理相关；普通人群需看总膳食磷，不能只看单一配料。"],
+["六偏磷酸钠",[],"INS 452","水分保持剂","保水、改善质构","肉制品、饮料等","磷酸盐合计 5.0 g/kg（以磷酸根计，肉制品举例）","B","同三聚磷酸钠：关键在总膳食磷与个体肾功能情况。"],
+["二氧化硅",[],"INS 551","抗结剂","防止粉末食品结块","固体饮料、粉末食品等",GENERIC,"A","食品级为无定形二氧化硅，与结晶型二氧化硅（如石英粉尘）不同，不可混谈。"],
+["乙基麦芽酚",[],"INS 637","香味增强剂","增强香味、掩盖异味","饮料、糖果等",GENERIC,"C","长期人体研究有限；按规定不得用于掩盖食品腐败变质。"],
+["二氧化碳",[],"INS 290","碳酸化剂 / 包装气体","给饮料充气形成气泡，也可作包装保护气体","碳酸饮料等",GMP,"A","即饮料里的气泡来源；用途明确，讨论点在饮料整体糖酸而非二氧化碳本身。"],
+["食用香精",["食用香料","香精"],"—","香精类","赋予食品香气风味","饮料、糖果、糕点等","适用类别内按生产需要适量使用（不得掩盖腐败变质）","C","多为复合配方，配料表通常只标类别名、具体成分不公开，证据无法逐项评估。"]
+];
+
+var SAMPLE1 = "【样例配料表 · 虚构组合】配料：水、白砂糖、二氧化碳、焦糖色、磷酸、柠檬酸、安赛蜜、阿斯巴甜（含苯丙氨酸）、苯甲酸钠、柠檬黄、食用香精";
+var SAMPLE2 = "【样例配料表 · 虚构组合】配料：猪肉、鸡肉、水、淀粉、食用盐、白砂糖、复合调味料（谷氨酸钠、5'-呈味核苷酸二钠）、卡拉胶、三聚磷酸钠、亚硝酸钠、胭脂红、山梨酸钾、食用香精";
+var lastResult = null;
+
+function normalize(s){
+return (s||"").replace(/[Ａ-Ｚａ-ｚ０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);})
+.toLowerCase().replace(/[\s　]+/g,"、").replace(/ins、(?=[0-9])/g,"ins").replace(/ins-/g,"ins")
+.replace(/－/g,"-").replace(/[′’]/g,"'")
+.replace(/(^|、)e、(?=[0-9])/g,"$1e").replace(/维生素、(?=[ce](?:[、，,；;：:（）()\[\]\/]|$))/g,"维生素");
+}
+/* 构建别名表：名称+别名+INS/E编号，长别名优先匹配，避免「柠檬酸」吃掉「柠檬酸钠」 */
+function aliasTable(){
+var t=[];
+DATA.forEach(function(d,i){
+var names=[d[0]].concat(d[1]);
+var m=d[2].match(/INS\s*([0-9]+[a-z]*)/i);
+if(m){ names.push("ins"+m[1].toLowerCase()); names.push("e"+m[1].toLowerCase());}
+names.forEach(function(n){ t.push({key:normalize(n), idx:i});});
+});
+t.sort(function(a,b){return b.key.length-a.key.length;});
+return t;
+}
+var ALIASES = aliasTable();
+
+function analyze(raw){
+var text = normalize(raw).replace(/【[^】]*】/g,"、");
+/* 整张标签粘贴时只取配料段：配料[:：] 之后、生产日期等字段之前 */
+var seg = text.match(/配料表?[:：]([\s\S]*)/);
+if(seg) text = seg[1].split(/(?:生产日期|保质期|净含量|营养成分|贮存条件|储存条件|生产者|制造商|地址|电话|产品标准号|食品生产许可证)[:：]/)[0];
+var spans=[]; /* {start,end,idx} */
+var taken=new Array(text.length).fill(false);
+ALIASES.forEach(function(a){
+if(!a.key) return;
+var pos=0;
+while(true){
+var at=text.indexOf(a.key,pos);
+if(at<0) break;
+var free=true;
+for(var k=at;k<at+a.key.length;k++){ if(taken[k]){free=false;break;}}
+/* 边界校验：防子串误认（柠檬酸钙≠柠檬酸、乳酸菌≠乳酸、焦磷酸钠≠磷酸、E2020≠E202）。
+   前后须为分隔符；中文名后可跟数字/百分号（如 柠檬酸0.1%），字母数字键后不许跟数字。 */
+if(free){
+var before=at>0?text[at-1]:"", after=at+a.key.length<text.length?text[at+a.key.length]:"";
+var sep=/[、，,；;：:（）()\[\]\/·\n\-]/;
+var cjk=/[\u4e00-\u9fff]/.test(a.key);
+if(before&&!sep.test(before)) free=false;
+if(after&&!sep.test(after)&&!(cjk&&/[0-9.%]/.test(after))) free=false;
+}
+if(free){
+for(var k2=at;k2<at+a.key.length;k2++) taken[k2]=true;
+spans.push({start:at,end:at+a.key.length,idx:a.idx});
+}
+pos=at+a.key.length;
+}
+});
+spans.sort(function(a,b){return a.start-b.start;});
+var seen={}, recognized=[];
+spans.forEach(function(s){ if(!seen[s.idx]){seen[s.idx]=1;recognized.push(DATA[s.idx]);}});
+/* 未识别：抹掉已识别片段后按分隔符切分 */
+var chars=text.split("");
+spans.forEach(function(s){ for(var k=s.start;k<s.end;k++) chars[k]="、";});
+var stop={"配料":1,"配料表":1,"食品添加剂":1,"含苯丙氨酸":1,"样例配料表":1,"虚构组合":1};
+var unknown=[];
+chars.join("").split(/[、，,；;：:（）()\[\]\/·\n]+/).forEach(function(tok){
+tok=tok.replace(/[0-9.]+%?/g,"").replace(/^[%g克毫升]+/,"").replace(/^[-′’]+|[-′’]+$/g,"").trim();
+if(tok.length<1||stop[tok]||/^[-]+$/.test(tok)) return;
+if(unknown.indexOf(tok)<0) unknown.push(tok);
+});
+return {recognized:recognized, unknown:unknown};
+}
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function render(r){
+var h='<p class="summary">识别到添加剂 <b>'+r.recognized.length+'</b> 种，未识别成分 <b>'+r.unknown.length+'</b> 项（普通食材也会列在未识别里）。</p>';
+r.recognized.forEach(function(d){
+h+='<div class="card"><h2>'+esc(d[0])+'</h2><span class="tag">'+esc(d[3])+'</span> <span class="ins">'+esc(d[2])+'</span>'
++'<p><b>干嘛的：</b>'+esc(d[4])+'</p>'
++'<p><b>国标口径（GB 2760-2024）：</b>允许使用的食品类别举例——'+esc(d[5])+'；最大使用量举例——'+esc(d[6])+'</p>'
++'<p><span class="grade g'+d[7]+'">证据 '+d[7]+'</span>'+esc(d[8])+'</p></div>';
+});
+if(r.unknown.length){
+h+='<div class="unknown"><b>未识别成分</b>（本库未收录，含普通食材，不代表有问题）：<br>'
++r.unknown.map(function(u){return "<span>"+esc(u)+"</span>";}).join("")+'</div>';
+}
+if(!r.recognized.length &&!r.unknown.length) h='<p class="summary">没读到内容，先粘贴配料表或填入样例试试。</p>';
+return h;
+}
+function shareText(r){
+var lines=["【配料表说人话】识别到添加剂 "+r.recognized.length+" 种："];
+r.recognized.forEach(function(d){
+lines.push("· "+d[0]+"（"+d[3]+"）："+d[4]+"。GB 2760-2024 允许类别举例："+d[5]+"；最大使用量举例："+d[6]+"。证据"+d[7]+"："+d[8]);
+});
+if(r.unknown.length) lines.push("未识别成分（本库未收录，含普通食材）："+r.unknown.join("、"));
+lines.push("说明：只引国标口径举例，不做有害/无害定论，非健康建议；限量以标准原文和包装为准。");
+return lines.join("\n");
+}
+
+/* OCR 文本清洗：去多余空白/竖线，若含「配料」只取其后段落 */
+function cleanOcrText(t){
+var s=(t||"").replace(/[|｜]/g," ").replace(/[ \t]+/g," ")
+ .split(/\n+/).map(function(l){return l.trim();}).filter(Boolean).join("、");
+var m=s.match(/配料表?[:：]?[、\s]*(.+)/);
+if(m) s="配料："+m[1];
+return s.replace(/、{2,}/g,"、").replace(/^、|、$/g,"");
+}
+function run(){
+var v=document.getElementById("input").value;
+lastResult=analyze(v);
+document.getElementById("out").innerHTML=render(lastResult);
+document.getElementById("copy").style.display=(lastResult.recognized.length||lastResult.unknown.length)?"":"none";
+}
+if(typeof document!=="undefined" && document.getElementById){
+document.getElementById("count").textContent=DATA.length;
+document.getElementById("go").addEventListener("click",run);
+document.getElementById("sample1").addEventListener("click",function(){document.getElementById("input").value=SAMPLE1;run();});
+document.getElementById("sample2").addEventListener("click",function(){document.getElementById("input").value=SAMPLE2;run();});
+document.getElementById("copy").addEventListener("click",function(){
+if(!lastResult) return;
+var t=shareText(lastResult);
+function done(ok){var el=document.getElementById("toast");el.textContent=ok===false?"复制失败，请长按文本手动复制":"已复制";el.style.display="block";setTimeout(function(){el.style.display="none";},1600);}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallback();});}
+else fallback();
+function fallback(){
+var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);
+ta.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}
+document.body.removeChild(ta);done(ok);
+}
+});
+/* ---- 拍照 OCR：Tesseract.js 懒加载（点拍照才下载引擎+中文模型），本地识别不上传 ---- */
+var ocrBusy=false;
+function ocrUI(status,pct){
+var box=document.getElementById("ocrbox");box.classList.add("show");
+document.getElementById("ocrstatus").textContent=status;
+if(pct!=null){document.getElementById("ocrfill").style.width=Math.round(pct*100)+"%";
+document.getElementById("ocrpct").textContent=Math.round(pct*100)+"%";}
+}
+function loadTesseract(){
+if(window.Tesseract) return Promise.resolve();
+return new Promise(function(res,rej){
+var sc=document.createElement("script");
+sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+sc.onload=res;sc.onerror=function(){rej(new Error("引擎下载失败"));};
+document.head.appendChild(sc);
+});
+}
+/* 预处理：缩到最长边1800（iOS防内存爆）、灰度+对比度拉伸，提升小字识别率 */
+function preprocess(file){
+return new Promise(function(res){
+var url=URL.createObjectURL(file),img=new Image();
+img.onload=function(){
+try{
+var scale=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight));
+var c=document.createElement("canvas");
+c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale);
+var ctx=c.getContext("2d");ctx.drawImage(img,0,0,c.width,c.height);
+var d=ctx.getImageData(0,0,c.width,c.height),px=d.data;
+for(var i=0;i<px.length;i+=4){
+var g=0.299*px[i]+0.587*px[i+1]+0.114*px[i+2];
+g=Math.max(0,Math.min(255,(g-128)*1.35+128));
+px[i]=px[i+1]=px[i+2]=g;
+}
+ctx.putImageData(d,0,0);
+URL.revokeObjectURL(url);
+c.toBlob(function(b){res(b||file);},"image/png");
+}catch(e){URL.revokeObjectURL(url);res(file);}
+};
+img.onerror=function(){URL.revokeObjectURL(url);res(file);};
+img.src=url;
+});
+}
+function handlePhoto(file){
+if(!file||ocrBusy) return;
+ocrBusy=true;
+var btns=["photo","album","go"];btns.forEach(function(id){document.getElementById(id).disabled=true;});
+var pv=document.getElementById("preview");
+pv.src=URL.createObjectURL(file);pv.style.display="block";
+ocrUI("加载识别引擎（首次需下载中文模型，稍等）…",0.02);
+loadTesseract().then(function(){return preprocess(file);}).then(function(blob){
+ocrUI("识别中…",0.05);
+return Tesseract.createWorker("chi_sim",1,{logger:function(m){
+if(m.status==="loading tesseract core"||m.status==="initializing tesseract") ocrUI("加载识别引擎…",0.05+m.progress*0.1);
+else if(m.status==="loading language traineddata") ocrUI("下载中文模型（只此一次）…",0.15+m.progress*0.25);
+else if(m.status==="initializing api") ocrUI("准备识别…",0.42);
+else if(m.status==="recognizing text") ocrUI("识别中…",0.45+m.progress*0.55);
+}}).then(function(worker){
+return worker.recognize(blob).then(function(r){return worker.terminate().then(function(){return r;});});
+});
+}).then(function(r){
+var text=cleanOcrText(r&&r.data?r.data.text:"");
+if(text.replace(/[、，,；;：:\s]/g,"").length<4) throw new Error("没读出字");
+document.getElementById("input").value=text;
+ocrUI("识别完成，已填入下方配料框（识别可能有错字，请核对）",1);
+run();
+document.getElementById("out").scrollIntoView({behavior:"smooth",block:"start"});
+}).catch(function(e){
+ocrUI("识别失败："+(e&&e.message?e.message:e)+"。请换张更清晰的照片，或在下方手动粘贴配料表。",0);
+document.getElementById("input").focus();
+}).then(function(){
+ocrBusy=false;btns.forEach(function(id){document.getElementById(id).disabled=false;});
+});
+}
+document.getElementById("photo").addEventListener("click",function(){document.getElementById("cam").click();});
+document.getElementById("album").addEventListener("click",function(){document.getElementById("pick").click();});
+["cam","pick"].forEach(function(id){
+document.getElementById(id).addEventListener("change",function(e){
+handlePhoto(e.target.files&&e.target.files[0]);e.target.value="";
+});
+});
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={DATA:DATA,analyze:analyze,shareText:shareText,cleanOcrText:cleanOcrText,SAMPLE1:SAMPLE1,SAMPLE2:SAMPLE2};}
+</script>
 </body>
 </html>
