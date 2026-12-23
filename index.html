@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配料表说人话 · 原型1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f6f8;color:#1c2733;line-height:1.55}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 48px}
+h1{font-size:24px;margin:8px 0 4px}
+.sub{color:#5a6b7a;font-size:14px;margin:0 0 12px}
+.notice{background:#eef3f8;border:1px solid #cfdde9;border-radius:10px;padding:10px 12px;font-size:13px;color:#33506b;margin-bottom:14px}
+textarea{width:100%;min-height:120px;font-size:16px;padding:12px;border:1px solid #b9c6d2;border-radius:10px;resize:vertical;background:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button{font-size:15px;padding:10px 16px;border-radius:10px;border:1px solid #2f5d8a;background:#2f5d8a;color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:#2f5d8a}
+button:active{opacity:.85}
+.summary{font-size:14px;color:#33506b;margin:14px 0 8px}
+.card{background:#fff;border:1px solid #dde5ec;border-radius:12px;padding:14px;margin:10px 0}
+.card h2{font-size:18px;margin:0 0 2px;display:inline}
+.tag{display:inline-block;font-size:12px;background:#eef3f8;color:#33506b;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:2px}
+.ins{color:#7a8b9a;font-size:13px}
+.card p{margin:6px 0;font-size:14px}
+.card b{color:#33506b}
+.grade{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 8px;margin-right:6px;color:#fff}
+.gA{background:#2f5d8a}.gB{background:#6d87a0}.gC{background:#a7b6c4}
+.unknown{background:#fff;border:1px dashed #b9c6d2;border-radius:12px;padding:14px;margin:10px 0}
+.card,.unknown{overflow-wrap:anywhere}
+.unknown span{display:inline-block;overflow-wrap:anywhere;background:#f0f3f6;border-radius:999px;padding:3px 11px;margin:3px 4px 3px 0;font-size:14px}
+.foot{font-size:12px;color:#7a8b9a;margin-top:24px;border-top:1px solid #dde5ec;padding-top:12px}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1c2733;color:#fff;padding:9px 18px;border-radius:999px;font-size:14px;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>配料表说人话</h1>
+<p class="sub">粘贴食品配料表，看看里面的添加剂是干嘛的、国标怎么管、争议证据到哪一步。</p>
+<div class="notice">
+<b>先说清：</b>本页在你的浏览器本地运行，粘贴的文字<b>不上传</b>、不联网。
+内容只引 GB 2760-2024《食品安全国家标准 食品添加剂使用标准》口径做举例解读，
+<b>不做有害 / 无害的健康定论，不做红绿灯评级</b>，也不是健康建议。
+证据分级只表示「研究结论有多确定」，不表示安全程度排名。具体限量以标准原文和产品包装为准。
+</div>
+<textarea id="input" placeholder="把配料表粘贴到这里，例如：水、白砂糖、柠檬酸、山梨酸钾、柠檬黄、食用香精"></textarea>
+<div class="row">
+<button id="go">解读配料表</button>
+<button class="ghost" id="sample1">填入样例：碳酸饮料（样例）</button>
+<button class="ghost" id="sample2">填入样例：火腿肠（样例）</button>
+<button class="ghost" id="copy" style="display:none">复制分享文本</button>
+</div>
+<div id="out"></div>
+<div class="foot">
+证据分级说明：<b>A</b> = 监管评估 / 研究共识较明确；<b>B</b> = 有研究信号但结论不一致或需结合暴露量看；
+<b>C</b> = 人体证据不足、多为动物 / 体外研究或个案。分级说的是证据确定性，不是「能不能吃」的判决。
+数据集为原型版，收录常见添加剂 <span id="count"></span> 种，未收录的成分会列在「未识别」里（普通食材如面粉、白砂糖也会出现在那里）。
+</div>
+</div>
+<div id="toast">已复制</div>
+<script>
+"use strict";
+/* 数据集：[名称, 别名[], INS号, 类别, 干嘛的, GB2760-2024允许类别举例, 最大使用量举例, 证据分级, 证据/争议说明]
+   最大量只写确知的并标注类别；不确定的统一写「按GB 2760-2024对应食品类别限量」。 */
+var GENERIC = "按GB 2760-2024对应食品类别限量";
+var GMP = "适用食品类别内按生产需要适量使用";
+var DATA = [
+["山梨酸钾",[],"INS 202","防腐剂","抑制霉菌和酵母，让食品不易变质","风味饮料、果酱、糕点等",GENERIC,"A","JECFA 每日允许摄入量（ADI）25 mg/kg体重（以山梨酸计），监管评估结论较一致；个体反应证据有限。"],
+["苯甲酸钠",[],"INS 211","防腐剂","抑制微生物，延长保质期","碳酸饮料、果蔬汁、酱油、醋等","碳酸饮料 0.2 g/kg、酱油 1.0 g/kg（举例）","B","ADI 5 mg/kg体重。部分研究报告个体反应信号，因果与人群一致性不足；与维生素C共存生成苯的讨论多限于特定饮料条件。"],
+["脱氢乙酸钠",[],"INS 266","防腐剂","抑制霉菌和酵母","腌渍蔬菜等（2024版已收紧使用范围）",GENERIC,"C","人体长期暴露与特定健康结局资料有限。GB 2760-2024 已收紧：不再允许用于面包、糕点等，看旧包装时注意生产日期对应的标准版本。"],
+["丙酸钙",[],"INS 282","防腐剂","抑制霉菌，防面包发霉","面包、糕点等","2.5 g/kg（面包、糕点，以丙酸计）","B","有研究观察到儿童行为信号，结果不一致，因果未定。"],
+["亚硝酸钠",[],"INS 250","护色剂 / 防腐剂","让肉制品保持粉红色，并抑制肉毒梭菌等微生物","腌腊肉、酱卤肉、肉灌肠等肉制品","0.15 g/kg（肉制品，以亚硝酸钠计；残留量另有限量）","A","护色抑菌作用明确；可与胺类形成亚硝胺。IARC 将加工肉列为1类、摄入硝酸盐/亚硝酸盐在致亚硝化条件下列2A类，需结合总暴露解读。"],
+["双乙酸钠",[],"INS 262","防腐剂 / 酸度调节剂","防腐并调节酸度","粮食制品、肉制品、调味品等",GENERIC,"A","用途与标准依据较明确；长期人群资料有限。"],
+["阿斯巴甜",[],"INS 951","甜味剂","高倍甜味剂，甜度约为蔗糖200倍","碳酸饮料等饮料类","0.6 g/kg（碳酸饮料，举例）","B","2023年 IARC 列2B类（可能致癌，证据有限），JECFA 同年维持 ADI 40 mg/kg体重，两者侧重不同（危害识别 vs 风险评估）。含苯丙氨酸，苯丙酮尿症患者需避免，包装须标注。"],
+["安赛蜜",["乙酰磺胺酸钾"],"INS 950","甜味剂","高倍甜味剂，常与其他甜味剂复配","碳酸饮料等饮料类","0.3 g/kg（碳酸饮料，举例）","A","ADI 15 mg/kg体重。风险评估需结合实际摄入量，不能仅凭配料表检出判断。"],
+["三氯蔗糖",["蔗糖素"],"INS 955","甜味剂","高倍甜味剂，甜度约为蔗糖600倍","碳酸饮料等饮料类","0.25 g/kg（碳酸饮料，举例）","B","ADI 15 mg/kg体重。人体代谢及肠道菌群研究结果不一致，长期影响仍需更多研究。"],
+["环己基氨基磺酸钠",["甜蜜素"],"INS 952","甜味剂","高倍甜味剂，提供甜味","碳酸饮料等饮料类",GENERIC,"A","ADI 11 mg/kg体重（以环己基氨基磺酸计）。美国未批准、中国与欧盟允许，不同地区准用规定不同，不等同于毒理结论相反。"],
+["糖精钠",["糖精"],"INS 954","甜味剂","高倍甜味剂，提供甜味","碳酸饮料等饮料类","0.15 g/kg（碳酸饮料，举例）","A","ADI 5 mg/kg体重。早期大鼠膀胱肿瘤涉及物种特异机制，不宜直接外推至人。"],
+["赤藓糖醇",[],"INS 968","甜味剂","糖醇类甜味剂，兼具填充作用","饮料、糕点等",GMP,"B","心血管观察研究提示关联但未确立因果；较大摄入量可引起腹泻。"],
+["木糖醇",[],"INS 967","甜味剂","糖醇类甜味剂，兼有保湿作用","糖果、糕点等",GMP,"A","较大量摄入可引起腹胀、腹泻，个体耐受量不同。"],
+["山梨糖醇",[],"INS 420","甜味剂 / 保湿剂","提供甜味并保持食品湿润","糕点、糖果等",GMP,"A","较大量摄入可引起腹泻，个体耐受量不同。"],
+["麦芽糖醇",[],"INS 965","甜味剂","糖醇类甜味剂","糖果、糕点等",GMP,"A","较大量摄入可引起腹胀、腹泻，个体耐受量不同。"],
+["甜菊糖苷",["甜菊糖"],"INS 960","甜味剂","植物来源高倍甜味剂","糖果、风味饮料等",GENERIC,"A","ADI 4 mg/kg体重（以甜菊醇当量计），摄入量需按当量换算。"],
+["柠檬黄",[],"INS 102","着色剂","赋予食品黄色","糖果、风味饮料等","0.1 g/kg（碳酸饮料，举例）","B","部分研究关注儿童活动与注意力，多为混合色素研究，难单独归因；欧盟要求含此类色素的食品标注可能影响儿童活动与注意力。"],
+["日落黄",[],"INS 110","着色剂","赋予食品橙黄色","糖果、风味饮料等","0.1 g/kg（碳酸饮料，举例）","B","儿童行为相关研究结果不一致，混合暴露难以明确单一成分作用；欧盟有相应标注要求。"],
+["胭脂红",[],"INS 124","着色剂","赋予食品红色","糖果、风味饮料等",GENERIC,"C","部分争议来自动物或体外研究，不能直接外推日常摄入影响。"],
+["诱惑红",[],"INS 129","着色剂","赋予食品红色","糖果、风味饮料等",GENERIC,"C","肠道影响等研究多来自动物实验，人体因果证据不足。"],
+["亮蓝",[],"INS 133","着色剂","赋予食品蓝色","饮料、糖果等",GENERIC,"B","儿童行为研究多涉及混合色素，难以单独归因于亮蓝。"],
+["二氧化钛",[],"INS 171","着色剂","增白、遮光，让颜色更均匀","糖果等部分类别",GENERIC,"B","EFSA 2021年认为不能排除遗传毒性，欧盟自2022年起禁用作食品添加剂；中国 GB 2760-2024 仍允许在部分类别限量使用，两地口径不同。"],
+["焦糖色",["焦糖色素"],"INS 150","着色剂","赋予食品棕褐色","酱油、饮料等（须区分工艺类型）",GENERIC,"B","部分工艺（氨法）涉及4-甲基咪唑争议，不宜将不同类型焦糖色混为一谈。"],
+["β-胡萝卜素",["β胡萝卜素"],"INS 160a","着色剂","赋予食品黄至橙色","饮料、冷冻饮品等",GENERIC,"A","高剂量补充剂增加吸烟者肺癌风险的证据明确，但不能直接外推至食品着色用量。"],
+["叶绿素铜钠盐",[],"INS 141","着色剂","赋予食品绿色","糖果、冷冻饮品等",GENERIC,"C","直接针对长期膳食暴露的人群研究有限，不能仅凭名称判断健康影响。"],
+["卡拉胶",[],"INS 407","增稠剂","增稠、凝胶、稳定食品体系","果冻、冷冻饮品等",GMP,"B","食品级卡拉胶与降解型（多聚卡拉胶）不同；肠道影响研究结论不一致。"],
+["黄原胶",[],"INS 415","增稠剂","增稠、稳定、悬浮颗粒","饮料、乳制品、焙烤食品等",GMP,"A","微生物发酵多糖，用途与法规边界明确；大剂量可致胃肠不适。"],
+["瓜尔胶",[],"INS 412","增稠剂","增稠、保水、稳定","饮料、冷冻饮品、焙烤食品等",GMP,"A","植物种子来源多糖，用途明确；大剂量可致腹胀。"],
+["羧甲基纤维素钠",["CMC"],"INS 466","增稠剂","增稠、稳定、保水","果冻、冰淇淋、饮料等",GENERIC,"A","纤维素衍生物，用途明确；具体限量随食品类别变化。"],
+["果胶",[],"INS 440","增稠剂","凝胶、增稠、稳定","果酱、果冻、乳制品等",GMP,"A","水果来源多糖，凝胶用途明确。"],
+["琼脂",["琼胶"],"INS 406","增稠剂","凝胶、增稠、稳定","果冻、糖果、冷冻饮品等",GMP,"A","海藻来源多糖，食品工业用途共识明确。"],
+["海藻酸钠",[],"INS 401","增稠剂","增稠、凝胶、稳定","果冻、饮料、调味品等",GMP,"A","海藻来源多糖，法规允许范围明确。"],
+["明胶",["食用明胶"],"—","增稠剂","凝胶、增稠、稳定泡沫","糖果、果冻、乳制品等",GMP,"A","多为动物皮骨来源，素食或宗教饮食者需留意来源标注；过敏个案少见。"],
+["柠檬酸",[],"INS 330","酸度调节剂","调节酸度、改善风味","果蔬汁类饮料、糖果等",GMP,"A","牙蚀风险与食品整体酸度及接触频率有关，不能仅凭名称判断。"],
+["柠檬酸钠",[],"INS 331","酸度调节剂","调节酸度、乳化盐","饮料、乳制品等",GMP,"A","柠檬酸的钠盐，用途明确；可贡献膳食钠。"],
+["碳酸氢钠",["小苏打"],"INS 500ii","膨松剂 / 酸度调节剂","受热产气让面食蓬松，调节酸度","饼干、糕点等",GMP,"A","可贡献膳食钠，实际摄入需结合添加量、食用量和整体饮食。"],
+["碳酸钠",["纯碱"],"INS 500i","酸度调节剂","调节酸度、改善面食质地","小麦粉制品、糕点等",GMP,"A","可贡献膳食钠；作用与影响取决于用量和加工条件。"],
+["碳酸钙",[],"INS 170","膨松剂 / 抗结剂","膨松、补钙载体、防止粉末结块","面粉、固体饮料等",GMP,"A","用途明确；钙的实际摄入取决于添加量。"],
+["磷酸",[],"INS 338","酸度调节剂","调节酸度、改善风味","可乐型碳酸饮料等","0.7 g/kg（碳酸饮料，举例）","A","慢性肾病患者通常需个体化管理磷摄入，不能仅凭配料排序估算。"],
+["苹果酸",[],"INS 296","酸度调节剂","调节酸度、改善风味","糖果、果蔬汁类饮料等",GMP,"A","标准区分不同构型的苹果酸，具体适用范围需按规范名称核对。"],
+["乳酸",[],"INS 270","酸度调节剂","调节酸度、改善风味","糖果、糕点等",GMP,"A","乳酸不等于乳糖或乳蛋白，名称本身不能作为含乳过敏原的依据。"],
+["特丁基对苯二酚",["TBHQ"],"INS 319","抗氧化剂","延缓油脂氧化酸败","食用油脂、油炸面制品等","0.2 g/kg（食用油脂等，举例）","B","ADI 0.7 mg/kg体重。抗氧化用途明确，相关健康研究信号不一致。"],
+["丁基羟基茴香醚",["BHA"],"INS 320","抗氧化剂","延缓油脂氧化","食用油脂、油炸食品等","0.2 g/kg（食用油脂等，举例）","B","IARC 列2B类；ADI 0.5 mg/kg体重。危害分类与按限量暴露的风险评估需分开看。"],
+["二丁基羟基甲苯",["BHT"],"INS 321","抗氧化剂","延缓油脂氧化","食用油脂、油炸食品等","0.2 g/kg（食用油脂等，举例）","B","ADI 约0.3 mg/kg体重。相关健康研究信号不一致。"],
+["抗坏血酸",["维生素C"],"INS 300","抗氧化剂","抗氧化、护色","饮料、果蔬制品等",GMP,"A","即维生素C，用途与按生产需要使用的规定明确。"],
+["维生素E",["生育酚"],"INS 307","抗氧化剂","延缓油脂氧化","食用油脂、乳制品等",GMP,"A","抗氧化用途明确；食品添加量与补充剂剂量不是一回事。"],
+["茶多酚",[],"—","抗氧化剂","抗氧化、延缓变色","食用油脂、肉制品等",GENERIC,"C","不同食品类别限量适用情况需逐项核对；人体证据多来自饮茶研究，不能直接等同添加剂暴露。"],
+["单双甘油脂肪酸酯",[],"INS 471","乳化剂","乳化、稳定油水体系","面包、糕点、冷冻饮品等",GMP,"C","该成分长期人体研究有限，不能外推其他乳化剂的研究结论。"],
+["大豆磷脂",[],"INS 322","乳化剂","乳化、改善分散性","巧克力、面包、糕点等",GMP,"A","大豆来源明确；过敏相关性需结合残留蛋白及个体情况判断，包装有过敏原标注要求。"],
+["蔗糖脂肪酸酯",[],"INS 473","乳化剂","乳化、改善质构","面包、糕点、冷冻饮品等",GENERIC,"C","长期人体研究有限，体外或动物结果不能直接等同人体风险。"],
+["硬脂酰乳酸钠",[],"INS 481","乳化剂","乳化、改善面团及组织","面包、糕点等",GENERIC,"C","长期人体研究有限，需结合使用量与膳食暴露评价。"],
+["谷氨酸钠",["味精"],"INS 621","增味剂","增鲜，即味精的主要成分","复合调味料、熟肉制品等",GMP,"B","个体不适研究结果不一致，高剂量空腹试验不宜外推日常随餐摄入。"],
+["5'-呈味核苷酸二钠",["呈味核苷酸二钠"],"INS 635","增味剂","增鲜，与谷氨酸盐协同提升鲜味","复合调味料、熟肉制品等",GMP,"A","与谷氨酸盐协同增鲜作用明确；健康评价仍需结合实际摄入量。"],
+["三聚磷酸钠",[],"INS 451","水分保持剂","保水、改善肉制品嫩度","肉制品等","磷酸盐合计 5.0 g/kg（以磷酸根计，肉制品举例）","B","磷摄入与肾功能受损人群的磷管理相关；普通人群需看总膳食磷，不能只看单一配料。"],
+["六偏磷酸钠",[],"INS 452","水分保持剂","保水、改善质构","肉制品、饮料等","磷酸盐合计 5.0 g/kg（以磷酸根计，肉制品举例）","B","同三聚磷酸钠：关键在总膳食磷与个体肾功能情况。"],
+["二氧化硅",[],"INS 551","抗结剂","防止粉末食品结块","固体饮料、粉末食品等",GENERIC,"A","食品级为无定形二氧化硅，与结晶型二氧化硅（如石英粉尘）不同，不可混谈。"],
+["乙基麦芽酚",[],"INS 637","香味增强剂","增强香味、掩盖异味","饮料、糖果等",GENERIC,"C","长期人体研究有限；按规定不得用于掩盖食品腐败变质。"],
+["二氧化碳",[],"INS 290","碳酸化剂 / 包装气体","给饮料充气形成气泡，也可作包装保护气体","碳酸饮料等",GMP,"A","即饮料里的气泡来源；用途明确，讨论点在饮料整体糖酸而非二氧化碳本身。"],
+["食用香精",["食用香料","香精"],"—","香精类","赋予食品香气风味","饮料、糖果、糕点等","适用类别内按生产需要适量使用（不得掩盖腐败变质）","C","多为复合配方，配料表通常只标类别名、具体成分不公开，证据无法逐项评估。"]
+];
+
+var SAMPLE1 = "【样例配料表 · 虚构组合】配料：水、白砂糖、二氧化碳、焦糖色、磷酸、柠檬酸、安赛蜜、阿斯巴甜（含苯丙氨酸）、苯甲酸钠、柠檬黄、食用香精";
+var SAMPLE2 = "【样例配料表 · 虚构组合】配料：猪肉、鸡肉、水、淀粉、食用盐、白砂糖、复合调味料（谷氨酸钠、5'-呈味核苷酸二钠）、卡拉胶、三聚磷酸钠、亚硝酸钠、胭脂红、山梨酸钾、食用香精";
+var lastResult = null;
+
+function normalize(s){
+return (s||"").replace(/[Ａ-Ｚａ-ｚ０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);})
+.toLowerCase().replace(/[\s　]+/g,"、").replace(/ins、(?=[0-9])/g,"ins").replace(/ins-/g,"ins")
+.replace(/－/g,"-").replace(/[′’]/g,"'")
+.replace(/(^|、)e、(?=[0-9])/g,"$1e").replace(/维生素、(?=[ce](?:[、，,；;：:（）()\[\]\/]|$))/g,"维生素");
+}
+/* 构建别名表：名称+别名+INS/E编号，长别名优先匹配，避免「柠檬酸」吃掉「柠檬酸钠」 */
+function aliasTable(){
+var t=[];
+DATA.forEach(function(d,i){
+var names=[d[0]].concat(d[1]);
+var m=d[2].match(/INS\s*([0-9]+[a-z]*)/i);
+if(m){ names.push("ins"+m[1].toLowerCase()); names.push("e"+m[1].toLowerCase());}
+names.forEach(function(n){ t.push({key:normalize(n), idx:i});});
+});
+t.sort(function(a,b){return b.key.length-a.key.length;});
+return t;
+}
+var ALIASES = aliasTable();
+
+function analyze(raw){
+var text = normalize(raw).replace(/【[^】]*】/g,"、");
+/* 整张标签粘贴时只取配料段：配料[:：] 之后、生产日期等字段之前 */
+var seg = text.match(/配料表?[:：]([\s\S]*)/);
+if(seg) text = seg[1].split(/(?:生产日期|保质期|净含量|营养成分|贮存条件|储存条件|生产者|制造商|地址|电话|产品标准号|食品生产许可证)[:：]/)[0];
+var spans=[]; /* {start,end,idx} */
+var taken=new Array(text.length).fill(false);
+ALIASES.forEach(function(a){
+if(!a.key) return;
+var pos=0;
+while(true){
+var at=text.indexOf(a.key,pos);
+if(at<0) break;
+var free=true;
+for(var k=at;k<at+a.key.length;k++){ if(taken[k]){free=false;break;}}
+/* 边界校验：防子串误认（柠檬酸钙≠柠檬酸、乳酸菌≠乳酸、焦磷酸钠≠磷酸、E2020≠E202）。
+   前后须为分隔符；中文名后可跟数字/百分号（如 柠檬酸0.1%），字母数字键后不许跟数字。 */
+if(free){
+var before=at>0?text[at-1]:"", after=at+a.key.length<text.length?text[at+a.key.length]:"";
+var sep=/[、，,；;：:（）()\[\]\/·\n\-]/;
+var cjk=/[\u4e00-\u9fff]/.test(a.key);
+if(before&&!sep.test(before)) free=false;
+if(after&&!sep.test(after)&&!(cjk&&/[0-9.%]/.test(after))) free=false;
+}
+if(free){
+for(var k2=at;k2<at+a.key.length;k2++) taken[k2]=true;
+spans.push({start:at,end:at+a.key.length,idx:a.idx});
+}
+pos=at+a.key.length;
+}
+});
+spans.sort(function(a,b){return a.start-b.start;});
+var seen={}, recognized=[];
+spans.forEach(function(s){ if(!seen[s.idx]){seen[s.idx]=1;recognized.push(DATA[s.idx]);}});
+/* 未识别：抹掉已识别片段后按分隔符切分 */
+var chars=text.split("");
+spans.forEach(function(s){ for(var k=s.start;k<s.end;k++) chars[k]="、";});
+var stop={"配料":1,"配料表":1,"食品添加剂":1,"含苯丙氨酸":1,"样例配料表":1,"虚构组合":1};
+var unknown=[];
+chars.join("").split(/[、，,；;：:（）()\[\]\/·\n]+/).forEach(function(tok){
+tok=tok.replace(/[0-9.]+%?/g,"").replace(/^[%g克毫升]+/,"").replace(/^[-′’]+|[-′’]+$/g,"").trim();
+if(tok.length<1||stop[tok]||/^[-]+$/.test(tok)) return;
+if(unknown.indexOf(tok)<0) unknown.push(tok);
+});
+return {recognized:recognized, unknown:unknown};
+}
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function render(r){
+var h='<p class="summary">识别到添加剂 <b>'+r.recognized.length+'</b> 种，未识别成分 <b>'+r.unknown.length+'</b> 项（普通食材也会列在未识别里）。</p>';
+r.recognized.forEach(function(d){
+h+='<div class="card"><h2>'+esc(d[0])+'</h2><span class="tag">'+esc(d[3])+'</span> <span class="ins">'+esc(d[2])+'</span>'
++'<p><b>干嘛的：</b>'+esc(d[4])+'</p>'
++'<p><b>国标口径（GB 2760-2024）：</b>允许使用的食品类别举例——'+esc(d[5])+'；最大使用量举例——'+esc(d[6])+'</p>'
++'<p><span class="grade g'+d[7]+'">证据 '+d[7]+'</span>'+esc(d[8])+'</p></div>';
+});
+if(r.unknown.length){
+h+='<div class="unknown"><b>未识别成分</b>（本库未收录，含普通食材，不代表有问题）：<br>'
++r.unknown.map(function(u){return "<span>"+esc(u)+"</span>";}).join("")+'</div>';
+}
+if(!r.recognized.length &&!r.unknown.length) h='<p class="summary">没读到内容，先粘贴配料表或填入样例试试。</p>';
+return h;
+}
+function shareText(r){
+var lines=["【配料表说人话】识别到添加剂 "+r.recognized.length+" 种："];
+r.recognized.forEach(function(d){
+lines.push("· "+d[0]+"（"+d[3]+"）："+d[4]+"。GB 2760-2024 允许类别举例："+d[5]+"；最大使用量举例："+d[6]+"。证据"+d[7]+"："+d[8]);
+});
+if(r.unknown.length) lines.push("未识别成分（本库未收录，含普通食材）："+r.unknown.join("、"));
+lines.push("说明：只引国标口径举例，不做有害/无害定论，非健康建议；限量以标准原文和包装为准。");
+return lines.join("\n");
+}
+function run(){
+var v=document.getElementById("input").value;
+lastResult=analyze(v);
+document.getElementById("out").innerHTML=render(lastResult);
+document.getElementById("copy").style.display=(lastResult.recognized.length||lastResult.unknown.length)?"":"none";
+}
+if(typeof document!=="undefined" && document.getElementById){
+document.getElementById("count").textContent=DATA.length;
+document.getElementById("go").addEventListener("click",run);
+document.getElementById("sample1").addEventListener("click",function(){document.getElementById("input").value=SAMPLE1;run();});
+document.getElementById("sample2").addEventListener("click",function(){document.getElementById("input").value=SAMPLE2;run();});
+document.getElementById("copy").addEventListener("click",function(){
+if(!lastResult) return;
+var t=shareText(lastResult);
+function done(ok){var el=document.getElementById("toast");el.textContent=ok===false?"复制失败，请长按文本手动复制":"已复制";el.style.display="block";setTimeout(function(){el.style.display="none";},1600);}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallback();});}
+else fallback();
+function fallback(){
+var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);
+ta.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}
+document.body.removeChild(ta);done(ok);
+}
+});
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={DATA:DATA,analyze:analyze,shareText:shareText,SAMPLE1:SAMPLE1,SAMPLE2:SAMPLE2};}
+</script>
+</body>
+</html>
